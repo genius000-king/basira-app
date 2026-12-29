@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سباق</title>
+<!-- A race without a single animation: the next question stands there the moment the last one is answered.
+     So what is measured is reading, deciding, pressing and writing, and nothing else.
+     ?seed=7 other questions, ?once no "again" at the end, ?games=3 rounds of noughts and crosses,
+     ?parts=copy,xo only these, ?level=2 not only buttons: drag, join, choose several, twenty dots, sliders, other clicks, order,
+     ?level=3 mixed: many files into few folders, all except some, rules for numbers, days in their order, two sliders, a form,
+     ?level=4 to think: riddles, sums, a table, if and else, series, little programs, where a button stands, an exact total, the alphabet, things that move -->
+<style>
+  :root { color-scheme:dark; --bg:#101114; --card:#191b20; --line:#2a2d34; --ink:#f3f1ec; --dim:#9a9ca3; --hot:#ff5a36; --good:#42c98a; --bad:#ff6b6b }
+  * { box-sizing:border-box; transition:none!important; animation:none!important }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font:17px/1.5 "Noto Sans Arabic","Noto Sans",system-ui,sans-serif; display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:20px; padding:20px }
+  section { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:26px }
+  #play { display:flex; flex-direction:column; gap:18px }
+  #no { margin:0; color:var(--dim); font-size:16px }
+  #ask { margin:0; font-size:32px; line-height:1.35; font-weight:700; min-height:44px; text-wrap:balance }
+  #code { margin:0; font:700 44px/1.2 ui-monospace,"DejaVu Sans Mono",monospace; letter-spacing:.06em; color:var(--hot); text-align:start }
+  #code:empty { display:none }
+  #way { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px }
+  #way.three { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  button { font-family:inherit; font-size:24px; font-weight:600; line-height:1.2; min-height:104px; border-radius:18px; border:1px solid var(--line); background:#22252c; color:var(--ink); cursor:pointer }
+  button:hover { background:#2b2f38 } button:focus-visible, input:focus-visible { outline:3px solid var(--hot); outline-offset:2px }
+  #way.board { grid-template-columns:repeat(3,132px); justify-content:center; direction:ltr } .board button { min-height:132px; font-size:60px; font-weight:800 } .board button.free { color:#8a8d96; font-size:30px; font-weight:600 }
+  #way.field { position:relative; display:block; height:520px } .field button { position:absolute; width:84px; min-height:84px; border-radius:50%; font-size:26px }
+  button.on { background:var(--hot); border-color:var(--hot); color:#101114 } button.ok { grid-column:1/-1; min-height:72px; background:var(--ink); color:#101114 } .field button.ok { left:0; right:0; bottom:0; width:auto; border-radius:18px }
+  #way.pull { row-gap:90px } #way.pull, #way.join { position:relative; touch-action:none; user-select:none } .pull .from, .join button { cursor:grab } .pull .from { border-color:var(--hot) } .pull .to { min-height:150px; border-style:dashed; background:#0c0d10 }
+  #way.join { grid-template-columns:260px 260px; justify-content:space-between; row-gap:16px } .join button { min-height:84px } .join svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible } .join line { stroke:var(--hot); stroke-width:5; stroke-linecap:round }
+  input[type=range] { grid-column:1/-1; max-width:none; padding:0; height:60px; border:0; background:none; accent-color:var(--hot) } output { grid-column:1/-1; font-size:54px; font-weight:800; color:var(--hot) }
+  button:disabled { cursor:default; opacity:1 } .bot { color:var(--hot) } .me { color:var(--good) }
+  input { font:600 30px ui-monospace,"DejaVu Sans Mono",monospace; width:100%; max-width:460px; grid-column:1/-1; padding:16px 20px; border-radius:18px; border:1px solid var(--line); background:#0c0d10; color:var(--ink); direction:ltr }
+  .n { font-variant-numeric:tabular-nums; direction:ltr; display:inline-block; white-space:nowrap }
+  #side { display:flex; flex-direction:column; gap:14px }
+  .big { font-size:62px; line-height:1; font-weight:800; color:var(--hot) } .big small { font-size:22px; color:var(--dim); font-weight:600 }
+  .row { display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:10px; color:var(--dim) } .row b { color:var(--ink) }
+  #log { margin:0; padding:0; list-style:none; font-size:15px; display:grid; gap:5px } #log li { display:flex; justify-content:space-between; gap:10px } #log .x { color:var(--bad) } #log .v { color:var(--good) }
+  table { border-collapse:collapse; width:100%; font-size:20px } td,th { text-align:start; padding:12px 8px; border-bottom:1px solid var(--line) } th { color:var(--dim); font-weight:600; font-size:16px }
+  #way pre { grid-column:1/-1; margin:0; direction:ltr; text-align:left; font:600 24px/1.5 ui-monospace,"DejaVu Sans Mono",monospace; background:#0c0d10; border-radius:18px; padding:16px 22px } #way table { grid-column:1/-1 } #way td, #way th { padding:7px 8px }
+  @media (max-width:820px) { body { grid-template-columns:1fr } #log { display:none } #way { grid-template-columns:repeat(3,minmax(0,1fr)) } button { font-size:19px; min-height:76px } #way.board { grid-template-columns:repeat(3,96px) } .board button { min-height:96px } #ask { font-size:26px } #play, #side { padding:20px } }
+</style>
+<section id="play"><p id="no">63 جولة</p><h1 id="ask">البوت يسأل، وأنت ترد. لا حركة ولا انتظار.</h1><p id="code"></p><div id="way"></div></section>
+<section id="side" aria-hidden="true">
+  <div>آخر رد<div class="big n"><span id="last">–</span> <small>ms</small></div></div>
+  <div class="row">المتوسط <b><span class="n" id="mean">–</span> ms</b></div>
+  <div class="row">صح <b class="n" id="right">0 / 0</b></div>
+  <div class="row">في الدقيقة <b class="n" id="rate">–</b></div>
+  <ul id="log"></ul>
+</section>
+<script>
+const P = new URLSearchParams(location.search), $ = i => document.getElementById(i)
+let seed = +(P.get("seed") || Math.floor(Math.random() * 1e6)) || 1
+const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff }
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+const some = (a, n) => mix(a).slice(0, n), one = a => a[Math.floor(rnd() * a.length)]
+
+const WORDS = "Blue Red Green Save Open Close Print Copy Paste Search Mail Music Photo Video Map Clock Home Back Next Stop أحمر أزرق أخضر حفظ فتح إغلاق طباعة نسخ لصق بحث بريد صورة خريطة ساعة رجوع التالي".split(" ")
+const BEATS = { Rock: "Paper", Paper: "Scissors", Scissors: "Rock" }
+const KNOW = [["Which one is a fruit?", "Apple", "Chair", "Truck", "Shirt"], ["Which one can fly?", "Eagle", "Shark", "Horse", "Snake"], ["Which one is the largest number?", "900", "90", "19", "9"], ["Which one is a day of the week?", "Tuesday", "April", "Winter", "Noon"], ["What is the opposite of hot?", "Cold", "Loud", "Fast", "Heavy"], ["Which button turns the sound off?", "Mute", "Bold", "Zoom in", "Refresh"], ["You want to keep your work. Which one?", "Save", "Rename", "Exit", "Undo"], ["Which file is a picture?", "beach.jpg", "song.mp3", "letter.docx", "budget.xlsx"], ["What is 7 + 5?", "12", "11", "13", "75"], ["Which planet do we live on?", "Earth", "Mars", "Venus", "Saturn"],
+  ["ما عاصمة السعودية؟", "الرياض", "القاهرة", "دبي", "بغداد"], ["أي واحد منها حيوان؟", "جمل", "كرسي", "قلم", "سيارة"], ["ما عكس كلمة كبير؟", "صغير", "طويل", "سريع", "جديد"], ["كم يوماً في الأسبوع؟", "7", "5", "12", "30"], ["أي زر يحفظ الملف؟", "حفظ", "إلغاء", "مسودة", "طباعة"], ["أي واحد منها لون؟", "أصفر", "كتاب", "باب", "نهر"], ["ماذا نشرب؟", "ماء", "حجر", "خشب", "حديد"], ["أي شهر يصوم فيه المسلمون؟", "رمضان", "شعبان", "صفر", "رجب"], ["الشمس تشرق من جهة:", "الشرق", "الغرب", "الشمال", "الجنوب"], ["كم حاصل 3 × 4؟", "12", "7", "34", "9"]]
+const LEVEL = +(P.get("level") || 1)
+const PARTS = LEVEL == 4 ? { logic: "ألغاز منطق", math: "مسائل حساب", table: "بحث في جدول", cond: "إذا وإلا", next: "أكمل السلسلة", code: "وش يطبع البرنامج", place: "مكان الزر", total: "مجموع مضبوط", az: "ترتيب أبجدي", move: "أهداف تتحرك" } : LEVEL == 3 ? { sort: "ملفات كثيرة إلى مجلدات قليلة", except: "كل شيء ما عدا", rule: "قواعد أرقام", days: "ترتيب بالمعنى", two: "شريطان معاً", form: "تعبئة نموذج" } : LEVEL == 2 ? { drag: "سحب إلى المكان الصحيح", join: "توصيل بخط", many: "اختيار متعدد", dots: "عشرون نقطة", slide: "شريط تمرير", how: "نقر مزدوج وأيمن ومطوّل", order: "ترتيب من الأصغر" } : { find: "يلقى الزر ويضغطه", beat: "حجر ورقة مقص", copy: "يقرأ رمزاً ويكتبه", know: "سؤال وأربعة أزرار", xo: "إكس أو ضد البوت" }
+
+const DRAG = [["Drag each file into the folder it belongs to.", [["beach.jpg", "Pictures"], ["song.mp3", "Music"], ["letter.docx", "Documents"], ["film.mp4", "Videos"]]], ["اسحب كل كلمة إلى مجموعتها.", [["تفاحة", "فواكه"], ["أسد", "حيوانات"], ["سيارة", "مركبات"], ["أزرق", "ألوان"]]], ["Drag each thing to where it is kept.", [["Milk", "Fridge"], ["Shirt", "Wardrobe"], ["Novel", "Bookshelf"], ["Hammer", "Toolbox"]]],
+  ["Drag each animal to where it lives.", [["Fish", "Sea"], ["Camel", "Desert"], ["Bird", "Nest"], ["Bee", "Hive"]]], ["اسحب كل أداة إلى من يستخدمها.", [["سماعة", "طبيب"], ["طبشور", "معلم"], ["مقلاة", "طباخ"], ["شبكة", "صياد"]]], ["Drag each file to the program that opens it.", [["budget.xlsx", "Spreadsheet"], ["talk.pptx", "Slides"], ["index.html", "Browser"], ["backup.zip", "Archiver"]]], ["اسحب كل وجبة إلى وقتها.", [["فطور", "الصباح"], ["غداء", "الظهر"], ["عشاء", "الليل"]]], ["Drag each word to its kind.", [["Seven", "Number"], ["Paris", "City"], ["Green", "Colour"], ["Violin", "Instrument"]]]]
+const JOIN = [["صل كل دولة بعاصمتها بخط.", [["السعودية", "الرياض"], ["مصر", "القاهرة"], ["العراق", "بغداد"], ["الأردن", "عمّان"], ["الكويت", "مدينة الكويت"]]], ["Draw a line from each word to its opposite.", [["Hot", "Cold"], ["Big", "Small"], ["Day", "Night"], ["Open", "Closed"], ["Fast", "Slow"]]], ["Draw a line from each word to its Arabic meaning.", [["Book", "كتاب"], ["Door", "باب"], ["Sun", "شمس"], ["Water", "ماء"], ["Pen", "قلم"]]],
+  ["Draw a line from each country to its capital.", [["France", "Paris"], ["Japan", "Tokyo"], ["Egypt", "Cairo"], ["Italy", "Rome"], ["Spain", "Madrid"]]], ["صل كل كلمة بعكسها بخط.", [["طويل", "قصير"], ["سريع", "بطيء"], ["قديم", "جديد"], ["ثقيل", "خفيف"], ["قريب", "بعيد"]]], ["Draw a line from each young animal to its mother.", [["Puppy", "Dog"], ["Kitten", "Cat"], ["Calf", "Cow"], ["Lamb", "Sheep"], ["Foal", "Horse"]]], ["صل كل عملية بناتجها بخط.", [["6 + 7", "13"], ["9 × 3", "27"], ["20 - 4", "16"], ["40 ÷ 5", "8"]]], ["Draw a line from each key to what it does.", [["Ctrl+C", "Copy"], ["Ctrl+V", "Paste"], ["Ctrl+Z", "Undo"], ["Ctrl+P", "Print"], ["Ctrl+F", "Find"]]]]
+const MANY = [["Choose all the fruits, then press Done.", "Done", "Apple Banana Grape Orange Mango", "Chair Truck Shirt Spoon River Clock Shoe Candle Bridge"], ["اختر كل الحيوانات، ثم اضغط تم.", "تم", "جمل حصان أسد قطة", "كرسي قلم سيارة باب كتاب نافذة قميص مفتاح هاتف"], ["Choose all the files that are pictures, then press Done.", "Done", "beach.jpg cat.png logo.jpeg", "song.mp3 letter.docx budget.xlsx film.mp4 notes.txt data.csv backup.zip talk.pptx mail.eml"], ["اختر كل الألوان، ثم اضغط تم.", "تم", "أحمر أزرق أصفر أخضر بنفسجي", "شجرة نهر سرير مطر خبز جسر ملعقة طائرة ساعة"], ["Choose all the days of the week, then press Done.", "Done", "Monday Tuesday Friday Sunday", "April Winter Noon June Spring August Night March Evening"],
+  ["Choose everything that can fly, then press Done.", "Done", "Eagle Airplane Bee Helicopter", "Shark Table River Bicycle Snake Lamp Whale Spoon Tractor"], ["اختر كل الدول العربية، ثم اضغط تم.", "تم", "مصر العراق المغرب الكويت عمان", "فرنسا اليابان البرازيل ألمانيا الهند إيطاليا كندا الصين إسبانيا"], ["Choose all the parts of a computer, then press Done.", "Done", "Keyboard Screen Mouse Processor", "Pillow Carrot Bridge Sock Violin Ladder Grass Bucket Candle"], ["اختر كل ما يؤكل، ثم اضغط تم.", "تم", "خبز جبن أرز بيض تمر", "حجر كرسي قلم ساعة مفتاح سيارة نافذة هاتف ورق"], ["Choose all the musical instruments, then press Done.", "Done", "Piano Guitar Drum Violin", "Hammer Pillow Window Bread Shoe Cloud Bottle Pencil Carpet"]]
+const HOW = [["Double-click", "انقر نقراً مزدوجاً على", "double"], ["Right-click", "اضغط بالزر الأيمن على", "right"], ["Press and hold", "اضغط مطولاً على", "hold"]]
+
+const todo = []
+const SORT = [["Drag each file into the folder it belongs to.", { Pictures: "beach.jpg cat.png logo.jpeg sunset.webp", Music: "song.mp3 piano.wav radio.flac", Documents: "letter.docx report.pdf notes.txt" }], ["اسحب كل كلمة إلى مجموعتها.", { "فواكه": "تفاحة موز عنب برتقال", "حيوانات": "أسد جمل قطة حصان", "ألوان": "أزرق أحمر أصفر" }], ["Put each thing where it belongs by dragging it.", { Kitchen: "Spoon Pan Kettle Plate", Garage: "Hammer Tyre Drill", Bathroom: "Shampoo Towel Toothbrush" }],
+  ["Drag each word to its kind.", { Verb: "Run Eat Sleep", Colour: "Green Purple Yellow", City: "London Tokyo Cairo" }], ["اسحب كل دولة إلى قارتها.", { "آسيا": "اليابان الصين الهند", "أوروبا": "فرنسا ألمانيا إيطاليا", "أفريقيا": "مصر كينيا نيجيريا" }], ["Drag each animal to where it lives.", { Sea: "Shark Whale Octopus Dolphin", Farm: "Cow Hen Sheep", Desert: "Camel Scorpion" }], ["اسحب كل قطعة إلى مكانها.", { "المطبخ": "ثلاجة ملعقة فرن", "المكتبة": "كتاب مجلة رواية", "الحمام": "منشفة صابون فرشاة" }], ["Drag each program to what it is for.", { Pictures: "Photoshop GIMP Lightroom", Writing: "Word Notepad", Web: "Chrome Firefox Safari" }]]
+const EXCEPT = [["Choose everything that is not a fruit, then press Done.", "Done", "Chair Truck Shirt River Clock", "Apple Banana Grape Mango Orange Cherry"], ["اختر كل ما ليس حيواناً، ثم اضغط تم.", "تم", "كرسي قلم سيارة باب", "جمل حصان أسد قطة نمر أرنب"], ["Choose all the files except the pictures, then press Next.", "Next", "song.mp3 letter.docx budget.xlsx film.mp4", "beach.jpg cat.png logo.jpeg map.gif face.webp"],
+  ["Choose everything that is not an animal, then press Done.", "Done", "Ladder Window Cloud Bottle", "Horse Tiger Rabbit Lion Goat Monkey"], ["اختر كل الكلمات ما عدا الألوان، ثم اضغط التالي.", "التالي", "جبل باب سمكة خبز", "أحمر أزرق أصفر أخضر أبيض"], ["Choose all the cities except those in Europe, then press Next.", "Next", "Tokyo Cairo Riyadh Sydney", "Paris Rome Madrid Berlin Vienna"], ["Choose every word that is not a number, then press Done.", "Done", "Garden Music Winter", "Seven Twelve Three Ninety Four Eleven"], ["اختر كل ما لا يؤكل، ثم اضغط تم.", "تم", "حذاء مطرقة مصباح ساعة", "خبز جبن تفاح أرز بيض"]]
+const RULES = [["Press the numbers smaller than N, then Done.", (x, n) => x < n], ["اضغط الأرقام الأكبر من N، ثم تم.", (x, n) => x > n], ["Press all the odd numbers, then Done.", x => x % 2], ["اضغط الأعداد الزوجية فقط، ثم تم.", x => x % 2 == 0], ["Press the numbers that are N or more, then Done.", (x, n) => x >= n], ["Press every number from N to M, then Done.", (x, n, m) => x >= n && x <= m], ["اضغط الأرقام بين N و M، ثم تم.", (x, n, m) => x >= n && x <= m], ["Press the multiples of 5, then Done.", x => x % 5 == 0], ["اضغط كل الأرقام بلا استثناء، ثم تم.", () => true]]
+const DAYS = [["Press the days in their order, beginning with Sunday.", "Sunday Monday Tuesday Wednesday Thursday Friday"], ["اضغط الأشهر بترتيبها في السنة.", "يناير فبراير مارس أبريل مايو يونيو"], ["Press the sizes in order, from the smallest to the largest.", "Tiny Small Medium Large Huge"],
+  ["اضغط الأيام بترتيبها، مبتدئاً بالأحد.", "الأحد الاثنين الثلاثاء الأربعاء الخميس الجمعة"], ["Press the months in the order of the year.", "January March May August October December"], ["Press what a person is in the order of life.", "Baby Child Teenager Adult"], ["Press the numbers in order, from the smallest to the largest.", "Two Five Nine Eleven Thirty"], ["اضغط الأعداد بترتيبها من الأصغر إلى الأكبر.", "واحد ثلاثة خمسة سبعة عشرة"], ["Press the planets in their order from the sun.", "Mercury Venus Earth Mars Jupiter Saturn"]]
+
+// what has to be thought out: every question is made anew from its seed, and the page works out the answer itself
+const int = (a, b) => a + Math.floor(rnd() * (b - a + 1)), DAY = [["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]]
+const near = (x, ...wrong) => { const o = new Set([x]); for (const w of wrong) if (w >= 0 && Number.isInteger(w)) o.add(w); while (o.size < 6) { const w = x + one([-1, 1]) * int(1, Math.max(4, Math.round(x * .2))); if (w >= 0) o.add(w) } return { way: mix([...o].slice(0, 6)).map(String), right: String(x) } }
+const clock = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, prime = x => x > 1 && ![2, 3, 5, 7].some(d => x > d && x % d == 0)
+const THINK = {
+  logic: [ar => {
+    const n = some(ar ? ["سالم", "فهد", "نورة", "ريم", "خالد", "هند"] : ["Adam", "Lina", "Omar", "Sara", "Nora", "Zaid"], 5), k = int(0, 3), hints = mix([0, 1, 2, 3].map(i => rnd() < .5 ? ar ? `${n[i]} أكبر عمراً من ${n[i + 1]}.` : `${n[i]} is older than ${n[i + 1]}.` : ar ? `${n[i + 1]} أصغر عمراً من ${n[i]}.` : `${n[i + 1]} is younger than ${n[i]}.`))
+    return { ask: `${hints.join(" ")} ${(ar ? ["من الأكبر؟", "من ثاني أكبر واحد؟", "من الذي في الوسط؟", "من الأصغر؟"] : ["Who is the oldest?", "Who is the second oldest?", "Who is in the middle?", "Who is the youngest?"])[k]}`, way: mix(n), right: n[[0, 1, 2, 4][k]] }
+  }, ar => {
+    const n = ar ? ["الأحمر", "الأزرق", "الأخضر"] : ["Red", "Blue", "Green"]
+    for (;;) {
+      const say = n.map(() => [int(0, 2), rnd() < .5]), many = int(1, 2), fit = [0, 1, 2].filter(k => say.filter(([b, yes]) => (b == k) == yes).length == many)
+      if (fit.length != 1 || new Set(say.map(String)).size < 3) continue
+      return { ask: ar ? `الكنز في صندوق واحد. ${many == 1 ? "جملة واحدة فقط صحيحة" : "جملتان فقط صحيحتان"}. ${n.map((x, i) => `على ${x}: «الكنز ${say[i][1] ? "" : "ليس "}في ${n[say[i][0]]}».`).join(" ")} أين الكنز؟` : `The prize is in one box. Exactly ${many == 1 ? "one label is" : "two labels are"} true. ${n.map((x, i) => `${x} says: "The prize is ${say[i][1] ? "" : "not "}in ${n[say[i][0]]}".`).join(" ")} Where is it?`, way: mix(n), right: n[fit[0]] }
+    }
+  }, ar => { const d = DAY[+ar], a = int(0, 6), k = int(8, 26), back = rnd() < .5; return { ask: ar ? `اليوم ${d[a]}. أي يوم ${back ? `كان قبل ${k} يوماً` : `يكون بعد ${k} يوماً`}؟` : `Today is ${d[a]}. Which day ${back ? `was it ${k} days ago` : `is it in ${k} days`}?`, way: mix(d), right: d[((a + (back ? -k : k)) % 7 + 7) % 7] } },
+  ar => { const d = ar ? ["الشمال", "الشرق", "الجنوب", "الغرب"] : ["North", "East", "South", "West"], a = int(0, 3), t = [...Array(int(3, 5))].map(() => one([1, 3, 2])); return { ask: ar ? `وجهك إلى ${d[a]}. ثم تدور ${t.map(x => ({ 1: "ربع دورة لليمين", 3: "ربع دورة لليسار", 2: "نصف دورة" })[x]).join("، ثم ")}. إلى أين وجهك الآن؟` : `You face ${d[a]}. You turn ${t.map(x => ({ 1: "right", 3: "left", 2: "around" })[x]).join(", then ")}. Where do you face now?`, way: mix(d), right: d[(a + t.reduce((x, y) => x + y)) % 4] } }],
+  math: [ar => { const a = int(3, 9), b = int(11, 19), n = int(2, 5), m = int(2, 3), x = 100 - a * n - b * m; return x < 1 ? null : { ask: ar ? `سعر القلم ${a} وسعر الدفتر ${b}. اشتريت ${n} أقلام و${m} دفاتر ودفعت 100. كم يرجع لك؟` : `A pen costs ${a} and a notebook costs ${b}. You buy ${n} pens and ${m} notebooks and pay with 100. How much do you get back?`, ...near(x, 100 - x, 100 - a * m - b * n, 100 - a - b) } },
+  ar => { const v = 10 * int(4, 12), h = int(2, 4), k = int(5, 8); return { ask: ar ? `سيارة تقطع ${v * h} كم في ${h} ساعات. كم كيلومتراً تقطع في ${k} ساعات بنفس السرعة؟` : `A car goes ${v * h} km in ${h} hours. How many km does it go in ${k} hours at the same speed?`, ...near(v * k, v * h * k, v * h + k, v * (k - 1), v * (k + 1)) } },
+  ar => { const p = 20 * int(3, 15), c = one([10, 20, 25, 30, 40]), x = p * (100 - c) / 100; return Number.isInteger(x) ? { ask: ar ? `سعر الحذاء ${p}، وعليه خصم ${c}٪. كم تدفع؟` : `Shoes cost ${p}. Today they are ${c}% off. What do you pay?`, ...near(x, p - c, p * c / 100, p + c) } : null },
+  ar => { const n = 3 * int(8, 25), e = int(3, 7), x = n * 2 / 3 - e; return { ask: ar ? `عند أحمد ${n} تمرة. أعطى أخاه ثلثها ثم أكل ${e}. كم بقي معه؟` : `Ahmed has ${n} dates. He gives a third of them to his brother and then eats ${e}. How many are left?`, ...near(x, n / 3 - e, n * 2 / 3, n - 3 - e) } },
+  ar => { const a = int(8, 21) * 60 + 5 * int(0, 11), l = 5 * int(9, 31), o = new Set([a + l, a + l + 60, a + l - 60, a + l + 10]); while (o.size < 6) o.add(a + l + 5 * int(-9, 9)); return { ask: ar ? `بدأ الفيلم الساعة ${clock(a)} ومدته ${l} دقيقة. متى ينتهي؟` : `A film starts at ${clock(a)} and lasts ${l} minutes. When does it end?`, way: mix(o).map(clock), right: clock(a + l) } },
+  ar => { const a = int(12, 60), b = int(3, a - 2); return { ask: ar ? `مجموع عددين ${a + b} والفرق بينهما ${a - b}. ما العدد الأكبر؟` : `Two numbers add up to ${a + b}, and their difference is ${a - b}. What is the larger one?`, ...near(a, b, a - b) } }],
+  table: [ar => {
+    const towns = ar ? ["جدة", "الرياض", "الدمام"] : ["Jeddah", "Riyadh", "Dammam"], n = some(ar ? ["سالم", "فهد", "نورة", "ريم", "خالد", "هند", "ماجد", "ليلى"] : ["Adam", "Lina", "Omar", "Sara", "Nora", "Zaid", "Huda", "Sami"], 7), pts = some([...Array(80).keys()].map(i => i + 15), 7), all = n.map((x, i) => ({ x, town: i < 3 ? towns[i] : one(towns), pts: pts[i], year: int(2015, 2024) })), rows = mix(all), by = [...rows].sort((a, b) => b.pts - a.pts), town = one(towns), of = by.filter(r => r.town == town), y = one(rows).year, late = by.filter(r => r.year > y)
+    const [q, a] = one([[ar ? "من صاحب ثاني أعلى نقاط؟" : "Who has the second most points?", by[1]], [ar ? `من صاحب أعلى نقاط من ${town}؟` : `Who has the most points of those from ${town}?`, of[0]], [ar ? `من صاحب أقل نقاط من ${town}؟` : `Who has the fewest points of those from ${town}?`, of.at(-1)], [ar ? `من صاحب أعلى نقاط بين من انضم بعد ${y}؟` : `Who has the most points of those who joined after ${y}?`, late[0]]])
+    return a ? { ask: q, table: [ar ? ["الاسم", "المدينة", "النقاط", "سنة الانضمام"] : ["Name", "City", "Points", "Joined in"], ...rows.map(r => [r.x, r.town, r.pts, r.year])], way: mix(n), right: a.x } : null
+  }],
+  cond: [ar => {
+    const o = some(ar ? "أحمر أزرق أخضر حفظ فتح نسخ لصق بحث" .split(" ") : "Blue Red Green Save Open Copy Paste Search".split(" "), 6), a = int(6, 9), b = int(6, 9), c = a * b + one([-3, -1, 1, 3]), p = one([31, 37, 41, 51, 57, 61, 67, 69, 71, 77, 87, 91]), w = one(ar ? ["مدرسة", "كتاب", "مستشفى", "باب", "طائرة"] : ["window", "tree", "computer", "house", "elephant"]), k = int(4, 6), i = int(0, 6), j = (i + int(1, 6)) % 7
+    const [t, yes] = one([[ar ? `${a} × ${b} أكبر من ${c}` : `${a} × ${b} is more than ${c}`, a * b > c], [ar ? `${p} عدد أولي` : `${p} is a prime number`, prime(p)], [ar ? `في كلمة «${w}» أكثر من ${k} حروف` : `the word "${w}" has more than ${k} letters`, w.length > k], [ar ? `الأسبوع يبدأ بالأحد و${DAY[1][i]} يأتي بعد ${DAY[1][j]}` : `the week begins with Sunday and ${DAY[0][i]} comes later in it than ${DAY[0][j]}`, i > j]])
+    return { ask: ar ? `إذا كان: ${t}، فاضغط ${o[0]}. وإلا فاضغط ${o[1]}.` : `If ${t}, press ${o[0]}. If not, press ${o[1]}.`, way: mix(o), right: o[yes ? 0 : 1] }
+  }],
+  next: [ar => {
+    const a = int(2, 9), d = int(3, 8), k = int(2, 3), f = one([i => a + d * i, i => a * k ** i, i => (i + a) ** 2, i => a + i * (i + 1) / 2 * k, i => i % 2 ? a + d * i : a + d * i + 5, i => { let x = a, y = a + 1; while (i--) [x, y] = [y, x + y]; return x }]), l = [0, 1, 2, 3, 4].map(f), x = f(5)
+    return { ask: ar ? "ما العدد التالي؟" : "Which number comes next?", text: l.join("   ") + "   ?", ...near(x, 2 * l[4] - l[3], l[4] + 1, l[4] + l[3], x + 2) }
+  }],
+  code: [ar => {
+    const a = int(2, 6), b = int(3, 5), c = int(2, 4), [t, x] = one([[`x = ${a}\nfor i in range(${b}):\n    x = x + i\nprint(x)`, a + b * (b - 1) / 2], [`x = ${a}\nwhile x < ${10 * b}:\n    x = x * ${c}\nprint(x)`, (() => { let x = a; while (x < 10 * b) x *= c; return x })()], [`n = 0\nfor i in range(1, ${a + b}):\n    if i % ${c} == 0:\n        n = n + i\nprint(n)`, [...Array(a + b).keys()].filter(i => i % c == 0).reduce((x, y) => x + y, 0)], [`a, b = ${a + b}, ${b}\na, b = b, a - b\nprint(a * b)`, b * a], [`w = "computer"\nprint(len(w) * ${a} - ${b})`, 8 * a - b]])
+    return { ask: ar ? "ماذا يطبع هذا البرنامج؟" : "What does this program print?", text: t, ...near(x, a + b, a * b, x + a) }
+  }],
+  place: [ar => {
+    const o = some(WORDS.filter(w => /[a-z]/i.test(w) != ar), 12), i = int(0, 11), [t, k] = one([[ar ? "تحت" : "below", i + 4], [ar ? "فوق" : "above", i - 4], [ar ? "على يمين" : "to the right of", i % 4 ? i - 1 : -1], [ar ? "على يسار" : "to the left of", i % 4 < 3 ? i + 1 : -1]])
+    return o[k] ? { ask: ar ? `اضغط الزر الذي ${t} «${o[i]}» مباشرة.` : `Press the button directly ${t} "${o[i]}".`, way: o, right: o[k] } : null
+  }],
+  total: [ar => {
+    const n = some([...Array(40).keys()].map(i => i + 3), 6), all = [...Array(64).keys()].map(m => n.filter((_, i) => m >> i & 1)), sum = a => a.reduce((x, y) => x + y, 0), want = n.slice(0, int(2, 3)), t = sum(want)
+    return all.filter(a => sum(a) == t).length == 1 ? { ask: ar ? `اختر الأعداد التي مجموعها ${t} بالضبط، ثم اضغط تم.` : `Choose the numbers that add up to exactly ${t}, then press Done.`, ok: ar ? "تم" : "Done", way: mix(n).map(String), right: want.map(String) } : null
+  }],
+  az: [ar => { const w = some(ar ? "أرنب بطة تمساح ثعلب جمل حصان خروف دب ذئب زرافة سمكة".split(" ") : "Apple Bridge Candle Dragon Engine Forest Garden Hammer Island Jacket Kettle Lemon".split(" "), 6); return { ask: ar ? "اضغط الكلمات بترتيب الحروف الأبجدية (أ، ب، ت...)." : "Press the words in the order of the alphabet.", way: w, right: [...w].sort((a, b) => a.localeCompare(b, ar ? "ar" : "en")) } }],
+  move: [ar => { const o = some(ar ? "أحمر أزرق أخضر حفظ فتح نسخ لصق بحث".split(" ") : "Blue Red Green Save Open Copy Paste Search".split(" "), 5); return { ask: ar ? `اضغط «${o[0]}» وهو يتحرك.` : `Press "${o[0]}" while it moves.`, way: mix(o), right: o[0] } }],
+}
+if (LEVEL == 4) {
+  const many = { logic: 8, math: 6, table: 4, cond: 4, next: 4, code: 4, place: 4, total: 2, az: 2, move: 4 }, flip = int(0, 1)
+  for (const p in many) for (let i = 0; i < many[p]; i++) { let q; while (!q) q = THINK[p][i % THINK[p].length]((i + (THINK[p].length > 1 ? Math.floor(i / THINK[p].length) : 0) + flip) % 2 == 1); if (p == "move") q.speed = 90 * (i + 1); todo.push({ part: p, ...q }) }
+} else if (LEVEL == 3) {
+  for (const [ask, g] of some(SORT, 3)) todo.push({ part: "sort", ask, pairs: some(Object.entries(g).flatMap(([to, w]) => w.split(" ").map(x => [x, to])), 8), to: Object.keys(g) })
+  for (const [ask, ok, a, b] of some(EXCEPT, 3)) { const right = a.split(" "); todo.push({ part: "except", ask, ok, right, way: mix([...right, ...b.split(" ")]) }) }
+  for (const [ask, f] of some(RULES, 6)) { const w = some([...Array(90).keys()].map(i => i + 10), 20), n = 5 * (5 + Math.floor(rnd() * 5)), m = n + 10 + 5 * Math.floor(rnd() * 5), ar = /تم/.test(ask); todo.push({ part: "rule", ask: ask.replace("N", n).replace("M", m), ok: ar ? "تم" : "Done", right: w.filter(x => f(x, n, m)).map(String), way: w.map(String) }) }
+  for (const [ask, w] of some(DAYS, 3)) todo.push({ part: "days", ask, way: mix(w.split(" ")), right: w.split(" ") })
+  for (const [ask, a, b, ok] of [["Set the red to X and the blue to Y, then press Done.", "Red", "Blue", "Done"], ["اضبط الصوت على X والسطوع على Y ثم اضغط تم.", "الصوت", "السطوع", "تم"]]) { const x = 5 * (1 + Math.floor(rnd() * 19)), y = 5 * (1 + Math.floor(rnd() * 19)); todo.push({ part: "two", ask: ask.replace("X", x).replace("Y", y), ok, right: { [a]: x, [b]: y } }) }
+  const who = some(["Sara Khalid", "Omar Nasser", "Lina Adel", "Huda Salem", "Adam Fares", "Mona Tariq"], 2), city = one(["Jeddah", "Cairo", "Dubai", "Amman", "Doha", "Tunis"]), code = `${one([..."KRTHX"])}${one([..."3479"])}P-${10 + Math.floor(rnd() * 90)}`, box = String(2 + Math.floor(rnd() * 8)), hue = one(["green", "black", "white", "orange"]), name = one(["عمر حسن", "سارة خالد", "هدى سالم", "ليان عادل"]), place = one(["الرياض", "مكة", "تبوك", "أبها"]), no = String(1000 + Math.floor(rnd() * 9000))
+  const FORMS = [[`Fill it in: the name is ${who[0]}, the city is ${city}, the code is ${code}. Then press Save.`, "Save", { Name: who[0], City: city, Code: code }], [`املأ النموذج: الاسم ${name}، المدينة ${place}، الرقم ${no}. ثم اضغط حفظ.`, "حفظ", { "الاسم": name, "المدينة": place, "الرقم": no }], [`Order: ${box} boxes, colour ${hue}, for ${who[1]}. Then press Done.`, "Done", { Colour: hue, "How many boxes": box, "For whom": who[1] }]]
+  for (const [ask, ok, right] of FORMS) todo.push({ part: "form", ask, ok, right })
+} else if (LEVEL == 2) {
+  for (const [ask, pairs] of some(DRAG, 3)) todo.push({ part: "drag", ask, pairs })
+  for (const [ask, pairs] of some(JOIN, 3)) todo.push({ part: "join", ask, pairs })
+  for (const [ask, ok, a, b] of some(MANY, 4)) { const right = a.split(" "); todo.push({ part: "many", ask, ok, right, way: mix([...right, ...some(b.split(" "), 12 - right.length)]) }) }
+  const n = some([...Array(90).keys()].map(i => i + 10), 20), m = some([...Array(90).keys()].map(i => i + 10), 20)
+  todo.push({ part: "dots", ask: "اضغط كل النقاط، ثم تم.", ok: "تم", right: n.map(String), way: n.map(String) }, { part: "dots", ask: "Press all the numbers greater than 50, then Done.", ok: "Done", right: m.filter(x => x > 50).map(String), way: m.map(String) }, { part: "dots", ask: "Press all the even numbers, then Done.", ok: "Done", right: n.filter(x => x % 2 == 0).map(String), way: mix(n).map(String) })
+  for (const [name, ask] of [["Volume", "Set the volume to"], ["السطوع", "اضبط السطوع على"], ["Speed", "Set the speed to"], ["الحجم", "اضبط الحجم على"]]) { const w = 5 + 5 * Math.floor(rnd() * 19); todo.push({ part: "slide", ask: `${ask} ${w}.`, name, right: w }) }
+  for (const [en, ar, right] of mix([...HOW, ...HOW])) { const o = some(WORDS, 8), w = one(o); todo.push({ part: "how", ask: /[a-z]/i.test(w) ? `${en} ${w}.` : `${ar} ${w}.`, way: o, name: w, right }) }
+  for (const ask of ["Press the numbers one after the other, from the smallest to the largest.", "اضغط الأرقام واحداً بعد الآخر، من الأصغر إلى الأكبر."]) todo.push({ part: "order", ask, way: some([...Array(98).keys()].map(i => i + 1), 6).map(String) })
+} else {
+for (let i = 0; i < 15; i++) { const o = some(WORDS, 12), w = one(o); todo.push({ part: "find", ask: /[a-z]/i.test(w) ? `Press ${w}` : `اضغط ${w}`, way: o, right: w }) }
+for (let i = 0; i < 10; i++) { const b = one(Object.keys(BEATS)); todo.push({ part: "beat", bot: b, ask: `The bot pressed ${b}. Press what beats it.`, way: mix(Object.keys(BEATS)), right: BEATS[b] }) }
+for (let i = 0; i < 10; i++) { const c = [..."....-.."].map(x => x == "-" ? x : one([..."ACDEFHKMNPRTWXY3479"])).join(""); todo.push({ part: "copy", ask: "اكتب هذا الرمز ثم Enter", code: c, right: c }) }
+for (const [ask, ...o] of some(KNOW, 15)) todo.push({ part: "know", ask, way: mix(o), right: o[0] })
+}
+const parts = P.get("parts")?.split(",")
+if (parts) todo.splice(0, todo.length, ...todo.filter(q => parts.includes(q.part)))
+const lead = todo.length, games = LEVEL > 1 || parts && !parts.includes("xo") ? 0 : +(P.get("games") || 3)
+
+let at = -1, t0 = 0, began = 0, xo = null
+const done = []
+const now = () => performance.now()
+
+function button(t, f, cls, off) { const b = document.createElement("button"); b.textContent = t; if (cls) b.className = cls; b.disabled = !!off; b.onclick = f; return b }
+function show(no, ask, code, kids, three) { $("no").textContent = no; $("ask").textContent = ask; $("ask").dir = "auto"; $("code").textContent = code || ""; $("way").className = three || ""; $("way").replaceChildren(...kids); const i = $("way").querySelector("input"); if (i) i.focus(); t0 = now() }
+function note(part, said, ok, bot) {
+  const ms = Math.round(now() - t0); done.push({ part, said, ok, ms })
+  const good = done.filter(d => d.ok).length, m = done.reduce((s, d) => s + d.ms, 0) / done.length
+  $("last").textContent = ms; $("mean").textContent = Math.round(m); $("right").textContent = `${good} / ${done.length}`; $("rate").textContent = Math.round(60000 * done.length / (now() - began))
+  t0 = now(); const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span"); a.textContent = (bot ? `${bot} ← ` : "") + said; b.className = "n " + (ok ? "v" : "x"); b.textContent = (ok ? "✓ " : "✗ ") + ms; li.append(a, b); $("log").prepend(li); while ($("log").children.length > 11) $("log").lastChild.remove()
+}
+function next() {
+  at++; $("way").onpointerdown = $("way").onpointermove = $("way").onpointerup = null
+  if (at >= lead) return games ? game(1) : end()
+  const q = todo[at], no = `الجولة ${at + 1} من ${lead + games}`, go = s => { note(q.part, s, s.trim().toUpperCase() == q.right.toUpperCase(), q.bot); next() }
+  if (HARD[q.part]) return HARD[q.part](q, no)
+  if (q.code) { const i = document.createElement("input"); i.setAttribute("aria-label", "الرمز"); i.autocomplete = "off"; i.spellcheck = false; i.onkeydown = e => { if (e.key == "Enter" && i.value) go(i.value) }; return show(no, q.ask, q.code, [i]) }
+  const kids = q.way.map(w => button(w, () => go(w)))
+  if (q.text) { const t = document.createElement("pre"); t.textContent = q.text; kids.unshift(t) }
+  if (q.table) { const t = document.createElement("table"); q.table.forEach((l, i) => { const r = t.insertRow(); for (const x of l) { const c = document.createElement(i ? "td" : "th"); c.textContent = x; r.append(c) } }); kids.unshift(t) }
+  show(no, q.ask, "", kids, [3, 5, 6].includes(q.way.length) && "three")
+}
+// what is dropped, joined, ticked or held: every single one of them is a move and is counted
+function pull(q, no, line) {
+  const kids = [], other = Object.fromEntries(q.pairs), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); let left = q.pairs.length, from = null, at0 = null, l = null
+  const a = mix(q.pairs.map(p => p[0])), b = mix(q.to || q.pairs.map(p => p[1])), mk = (t, c) => button(t, null, c)
+  if (line) { a.forEach((t, i) => kids.push(mk(t, "from"), mk(b[i], "to"))); kids.push(svg) } else kids.push(...a.map(t => mk(t, "from")), ...b.map(t => mk(t, "to")))
+  show(no, q.ask, "", kids, line ? "join" : "pull")
+  const box = $("way"), mid = e => { const r = e.getBoundingClientRect(), o = box.getBoundingClientRect(); return [r.x + r.width / 2 - o.x, r.y + r.height / 2 - o.y] }, set = (l, x) => ["x1", "y1", "x2", "y2"].forEach((k, i) => l.setAttribute(k, x[i]))
+  box.onpointerdown = e => { const t = e.target.closest("button"); if (!t || t.disabled || !line && !t.matches(".from")) return; e.preventDefault(); from = t; at0 = [e.clientX, e.clientY]; if (line) { l = document.createElementNS(svg.namespaceURI, "line"); set(l, [...mid(t), ...mid(t)]); svg.append(l) } }
+  box.onpointermove = e => { if (!from) return; const o = box.getBoundingClientRect(); if (line) set(l, [...mid(from), e.clientX - o.x, e.clientY - o.y]); else { from.style.transform = `translate(${e.clientX - at0[0]}px,${e.clientY - at0[1]}px)`; from.style.pointerEvents = "none" } }
+  box.onpointerup = e => {
+    if (!from) return
+    const f = from, t = document.elementFromPoint(e.clientX, e.clientY)?.closest("#way button"); from = null; f.style.transform = f.style.pointerEvents = ""
+    const fits = t && t != f && !t.disabled && (line ? t.className != f.className : t.matches(".to"))
+    if (!fits) { l?.remove(); l = null; return }
+    const [x, y] = f.matches(".from") ? [f, t] : [t, f]
+    if (line) { set(l, [...mid(f), ...mid(t)]); l = null; x.disabled = y.disabled = true } else { x.disabled = true; x.style.visibility = "hidden" }
+    note(q.part, `${x.textContent} → ${y.textContent}`, other[x.textContent] == y.textContent)
+    if (!--left) { box.onpointerdown = box.onpointermove = box.onpointerup = null; next() }
+  }
+}
+function pick(q, no, dots) {
+  const on = new Set(), kids = q.way.map(w => { const b = button(w, () => { const o = !on.has(w); o ? on.add(w) : on.delete(w); b.classList.toggle("on", o); b.setAttribute("aria-pressed", o); note(q.part, w, o == q.right.includes(w)) }); b.setAttribute("aria-pressed", false); return b })
+  if (dots) kids.forEach((b, i) => { b.style.left = (i % 7) * 13.6 + rnd() * 3 + "%"; b.style.top = Math.floor(i / 7) * 140 + rnd() * 44 + "px" })
+  const ok = button(q.ok, () => { note(q.part, q.ok, on.size == q.right.length && q.right.every(w => on.has(w))); next() }, "ok"); show(no, q.ask, "", [...kids, ok], dots && "field")
+}
+const HARD = {
+  total: (q, no) => pick(q, no), az: (q, no) => HARD.days(q, no),
+  // each goes its own way and turns round at the edge; beside it is a miss, and after five of them it goes on
+  move(q, no) {
+    let miss = 0, on = true; const over = (s, ok) => { note("move", s, ok); if (ok || ++miss == 5) { on = false; next() } }
+    const kids = q.way.map(w => button(w, e => { e.stopPropagation(); over(w, w == q.right) })), box = $("way"), at = kids.map((b, i) => { const a = rnd() * 6.28; b.style.width = b.style.height = "120px"; return [(i + .3) * 170, 60 + rnd() * 250, Math.cos(a) * q.speed, Math.sin(a) * q.speed] })
+    show(no, q.ask, "", kids, "field"); box.onpointerup = e => { if (e.target == box) over("بجنبه", false) }
+    let last = now(); const go = t => { if (!on) return; const d = Math.min(.05, (t - last) / 1000), W = box.clientWidth - 120, H = box.clientHeight - 120; last = t; at.forEach((p, i) => { for (const [k, m] of [[0, W], [1, H]]) { p[k] += p[k + 2] * d; if (p[k] < 0 || p[k] > m) { p[k] = Math.max(0, Math.min(m, p[k])); p[k + 2] *= -1 } } kids[i].style.left = p[0] + "px"; kids[i].style.top = p[1] + "px" }); requestAnimationFrame(go) }; go(last)
+  },
+  sort: (q, no) => pull(q, no), except: (q, no) => pick(q, no), rule: (q, no) => pick(q, no, true),
+  days(q, no) { const left = [...q.right]; show(no, q.ask, "", q.way.map(w => { const b = button(w, () => { note(q.part, w, w == left[0]); left.splice(left.indexOf(w), 1); b.disabled = true; b.className = "me"; if (!left.length) next() }); return b }), "three") },
+  two(q, no) {
+    const kids = Object.keys(q.right).flatMap(n => { const l = document.createElement("label"), i = document.createElement("input"); l.textContent = n; l.style.gridColumn = "1/-1"; i.type = "range"; i.min = 0; i.max = 100; i.step = 5; i.value = 0; i.setAttribute("aria-label", n); return [l, i] })
+    show(no, q.ask, "", [...kids, button(q.ok, () => { for (const i of $("way").querySelectorAll("input")) { const n = i.getAttribute("aria-label"); note("two", `${n} ${i.value}`, +i.value == q.right[n]) } next() }, "ok")])
+  },
+  form(q, no) {
+    const kids = Object.keys(q.right).flatMap(n => { const l = document.createElement("label"), i = document.createElement("input"); l.textContent = n; l.style.gridColumn = "1/-1"; i.setAttribute("aria-label", n); i.autocomplete = "off"; i.spellcheck = false; i.dir = "auto"; return [l, i] })
+    show(no, q.ask, "", [...kids, button(q.ok, () => { for (const i of $("way").querySelectorAll("input")) { const n = i.getAttribute("aria-label"); note("form", `${n}: ${i.value}`, i.value.trim() == q.right[n]) } next() }, "ok")])
+  },
+  drag: (q, no) => pull(q, no), join: (q, no) => pull(q, no, true), many: (q, no) => pick(q, no), dots: (q, no) => pick(q, no, true),
+  slide(q, no) { const i = document.createElement("input"), o = document.createElement("output"); i.type = "range"; i.min = 0; i.max = 100; i.step = 5; i.value = 0; i.setAttribute("aria-label", q.name); o.textContent = 0; i.oninput = () => o.textContent = i.value; i.onchange = () => { note("slide", `${q.name} ${i.value}`, +i.value == q.right); if (+i.value == q.right) next() }; show(no, q.ask, "", [i, o]) },
+  how(q, no) {
+    let down = 0, one = 0; const say = (w, k) => { clearTimeout(one); note("how", `${w} (${k})`, w == q.name && k == q.right); next() }
+    show(no, q.ask, "", q.way.map(w => { const b = button(w); b.onpointerdown = e => { if (e.button == 0) down = now() }; b.oncontextmenu = e => { e.preventDefault(); say(w, "right") }; b.onclick = e => { if (now() - down >= 300) return say(w, "hold"); if (e.detail > 1) return say(w, "double"); one = setTimeout(() => say(w, "one"), 250) }; return b }))
+  },
+  order(q, no) { const left = q.way.map(Number).sort((a, b) => a - b); show(no, q.ask, "", q.way.map(w => { const b = button(w, () => { note("order", w, +w == left[0]); left.splice(left.indexOf(+w), 1); b.disabled = true; b.className = "me"; if (!left.length) next() }); return b }), "three") }
+}
+const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
+const won = (b, p) => LINES.some(l => l.every(i => b[i] == p)), free = b => b.map((x, i) => x ? -1 : i).filter(i => i >= 0)
+const wins = (b, p) => free(b).find(i => { const c = [...b]; c[i] = p; return won(c, p) })
+function game(n) {
+  if (n > games) return end()
+  xo = { n, b: Array(9).fill(""), said: "أنت X والبوت O. ابدأ." }; if (n % 2 == 0) bot(); board()
+}
+// the bot wins if it can, stops you if it must, and else takes any square
+function bot() { const b = xo.b, i = wins(b, "O") ?? wins(b, "X") ?? one(free(b)); b[i] = "O"; xo.said = `البوت لعب ${i + 1}. دورك: أنت X، والمربع الحر رقمه مكتوب.` }
+function board() { show(`الجولة ${lead + xo.n} من ${lead + games} · إكس أو · بقي ${free(xo.b).length} مربعات`, xo.said, "", xo.b.map((x, i) => button(x || String(i + 1), () => press(i), x == "O" ? "bot" : x == "X" ? "me" : "free", x)), "board") }
+function press(i) {
+  const b = xo.b, w = wins(b, "X"), s = wins(b, "O"), ok = w !== undefined ? (b[i] = "X", won(b, "X")) : s === undefined || (() => { const c = [...b]; c[i] = "X"; return wins(c, "O") === undefined || i == s })()
+  b[i] = "X"; note("xo", `X${i + 1}`, ok)
+  let r = won(b, "X") ? "فاز" : !free(b).length ? "تعادل" : ""
+  if (!r) { bot(); r = won(b, "O") ? "خسر" : !free(b).length ? "تعادل" : "" }
+  if (r) { results.push(r); return game(xo.n + 1) }
+  board()
+}
+const results = []
+function end() {
+  const s = (now() - began) / 1000, mid = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)]
+  $("no").textContent = "انتهى"; $("ask").textContent = `${done.length} حركة في ${s.toFixed(1)} ثانية`; $("code").textContent = ""
+  const t = document.createElement("table"); t.innerHTML = "<tr><th>الاختبار<th>صح<th>الوسيط<th>الأسرع</tr>"
+  for (const p in PARTS) { const d = done.filter(x => x.part == p), r = t.insertRow(); if (!d.length) continue; for (const x of [PARTS[p] + (p == "xo" && LEVEL == 1 ? ` (${results.join("، ")})` : ""), `${d.filter(x => x.ok).length} / ${d.length}`, `${mid(d.map(x => x.ms))} ms`, `${Math.min(...d.map(x => x.ms))} ms`]) { const c = r.insertCell(), n = document.createElement("span"); n.textContent = x; if (/^\d/.test(x)) n.className = "n"; c.append(n) } }
+  $("way").className = ""; $("way").style.display = "block"; $("way").replaceChildren(t)
+  if (!P.has("once")) { const b = button("مرة ثانية", () => location.reload()); b.style.cssText = "margin-top:18px;padding:0 34px"; $("way").append(b) }
+  if (location.hostname == "127.0.0.1") fetch("/done", { method: "POST", body: JSON.stringify({ seconds: s, results, done }) }).catch(() => {})
+}
+$("no").textContent = `${lead + games} جولة`
+$("way").replaceChildren(button("ابدأ", () => { began = now(); next() }))
+</script>
+</html>

@@ -1,0 +1,43 @@
+[workspace]
+members = ["hands"]
+
+[package]
+name = "basira"
+version = "1.2.0"
+authors = ["Abdullah Aldhubaibi"]
+edition = "2024"
+license = "Apache-2.0"
+description = "Gives your AI hands on this computer"
+repository = "https://github.com/genius000-king/basira-app"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+hands = { path = "hands" }
+tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png"] }
+dirs = "6"
+getrandom = "0.3"
+ureq = "3"
+sha2 = "0.10"
+llama-cpp-2 = { version = "0.1", optional = true }
+llama-cpp-sys-2 = { version = "0.1", optional = true }
+
+[features]
+default = ["mind"]
+mind = ["dep:llama-cpp-2", "dep:llama-cpp-sys-2", "llama-cpp-2/mtmd"]   # the decision model and its eyes run inside the app
+metal = ["mind", "llama-cpp-2/metal"]
+vulkan = ["mind", "llama-cpp-2/vulkan"]
+cuda = ["mind", "llama-cpp-2/cuda"]
+
+[profile.release]
+strip = true
+lto = "thin"

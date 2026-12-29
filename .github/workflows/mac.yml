@@ -1,0 +1,36 @@
+name: mac
+on:
+  workflow_dispatch:
+
+# The app with its model on a real Mac: does Metal carry it, and how fast is it? Only by hand: a Mac costs ten times as many minutes.
+jobs:
+  race:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: app, shell: bash } }
+    env: { GGML_NATIVE: "OFF" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: app, cache-on-failure: true }
+      - run: sysctl -n machdep.cpu.brand_string hw.memsize hw.ncpu; system_profiler SPDisplaysDataType | head -20
+      - name: The model
+        run: |
+          eval "$(python3 -c "
+          import re
+          m = re.search(r'id: \"decider-4b\".*?url: \"(.*?)\".*?sha: \"(.*?)\"', open('src/models.rs').read())
+          print(f'U={m[1]} H={m[2]}')")"
+          curl -sSL --retry 3 -o "$RUNNER_TEMP/m.gguf" "$U"
+          echo "$H  $RUNNER_TEMP/m.gguf" | shasum -a 256 -c
+      - run: cargo build --release --features metal,tauri/custom-protocol
+      - name: Does the card carry it?
+        run: |
+          set +e
+          time target/release/basira probe "$RUNNER_TEMP/m.gguf" > probe.txt 2>&1
+          echo "answer $? (0 is yes)"; grep -iE 'metal|gpu|error|fail|memory' probe.txt | head -40; tail -5 probe.txt
+      - run: bash try.sh target/release/basira
+      - if: always()
+        run: python3 ../bench/race.py target/release/basira "$RUNNER_TEMP/m.gguf" 2 31 drag,join,slide,how
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac, path: app/*.png }

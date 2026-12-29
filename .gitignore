@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+target/
+app/gen/
+app/*.png
+*.gguf
+*.pt
+app/app.txt

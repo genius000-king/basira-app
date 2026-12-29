@@ -1,0 +1,78 @@
+<!doctype html>
+<meta charset="utf-8"><title>Blind</title>
+<!-- A page that is only drawn: the system knows no name of anything in it. Whoever wants to click here has to see.
+     ?seed=N the same rounds again. What is asked for is told only to the one who asks (POST /blind), never on the page. A click goes on, "n" passes.
+     ?level=2 to see is not enough: clocks, bars, dice, faces, how many, which is smallest, sums, arrows, the odd one out -->
+<style>html,body{margin:0;height:100%;background:#17181c;overflow:hidden}canvas{display:block}</style>
+<canvas></canvas>
+<script>
+const c = document.querySelector("canvas"), g = c.getContext("2d")
+let s = +(new URLSearchParams(location.search).get("seed") || 1)
+const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648
+const some = (a, n) => { a = [...a]; const o = []; while (o.length < n && a.length) o.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return o }
+const tell = o => fetch("/blind", { method: "POST", body: JSON.stringify(o) })
+const EN = "Map Music Settings Weather Camera Notes Clock Games Photos Radio Library Profile".split(" ")
+const AR = "خرائط موسيقى إعدادات طقس كاميرا ملاحظات ساعة ألعاب صور مكتبة".split(" ")
+const line = (...p) => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)) }
+const ICONS = {
+  "the play button": r => { line([-r * .6, -r], [r, 0], [-r * .6, r]); g.closePath(); g.fill() },
+  "the pause button": r => { g.fillRect(-r * .8, -r, r * .55, r * 2); g.fillRect(r * .25, -r, r * .55, r * 2) },
+  "the magnifying glass for searching": r => { g.beginPath(); g.arc(-r * .2, -r * .2, r * .65, 0, 7); g.stroke(); line([r * .3, r * .3], [r, r]); g.stroke() },
+  "the house that leads home": r => { line([-r, 0], [0, -r], [r, 0]); g.stroke(); g.strokeRect(-r * .65, 0, r * 1.3, r) },
+  "the plus that adds something": r => { line([-r, 0], [r, 0]); g.stroke(); line([0, -r], [0, r]); g.stroke() },
+  "the heart": r => { g.beginPath(); g.moveTo(0, r); g.bezierCurveTo(-r * 1.8, -r * .2, -r * .7, -r * 1.4, 0, -r * .4); g.bezierCurveTo(r * .7, -r * 1.4, r * 1.8, -r * .2, 0, r); g.fill() },
+  "the star": r => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .45 : r; g.lineTo(Math.cos(a) * q, Math.sin(a) * q) } g.closePath(); g.fill() },
+  "the envelope": r => { g.strokeRect(-r, -r * .7, r * 2, r * 1.4); line([-r, -r * .7], [0, r * .2], [r, -r * .7]); g.stroke() },
+  "the arrow that points to the left": r => { line([r, 0], [-r, 0]); g.stroke(); line([-r * .2, -r * .8], [-r, 0], [-r * .2, r * .8]); g.stroke() },
+  "the bell": r => { g.beginPath(); g.arc(0, -r * .1, r * .65, Math.PI, 0); g.lineTo(r * .85, r * .6); g.lineTo(-r * .85, r * .6); g.closePath(); g.fill(); g.beginPath(); g.arc(0, r * .8, r * .2, 0, 7); g.fill() },
+}
+const PAINT = { red: "#e5484d", blue: "#3e8bff", green: "#30a46c", yellow: "#f5d90a" }
+const FORMS = { circle: r => { g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill() }, square: r => g.fillRect(-r, -r, r * 2, r * 2), triangle: r => { line([0, -r], [r, r], [-r, r]); g.closePath(); g.fill() } }
+let W, H, spots = [], rounds = [], at = 0, t0 = 0, done = []
+
+// n places on a grid, each a little off
+function places(n, w, h) {
+  const cols = Math.ceil(Math.sqrt(n * W / H)), rows = Math.ceil(n / cols), dx = W / cols, dy = (H - 60) / rows
+  return [...Array(n).keys()].map(i => ({ x: Math.round((i % cols + .5) * dx + (rnd() - .5) * Math.max(0, dx - w - 50)), y: Math.round(50 + (Math.floor(i / cols) + .5) * dy + (rnd() - .5) * Math.max(0, dy - h - 40)), w, h }))
+}
+const box = (p, fill) => { g.fillStyle = fill; g.beginPath(); g.roundRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h, 12); g.fill() }
+const word = (t, p, size = 20) => { g.fillStyle = "#ededf0"; g.font = `600 ${size}px "Noto Sans", "Noto Sans Arabic", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, p.x, p.y) }
+const KINDS = {
+  words: () => { const n = some(EN, 9), p = places(9, 170, 56); return { names: n, p, draw: i => { box(p[i], "#2a2c34"); word(n[i], p[i]) } } },
+  arabic: () => { const n = some(AR, 9), p = places(9, 170, 56); return { names: n, p, draw: i => { box(p[i], "#2a2c34"); word(n[i], p[i]) } } },
+  icons: () => { const n = some(Object.keys(ICONS), 8), p = places(8, 64, 64); return { names: n, p, draw: i => { box(p[i], "#2a2c34"); g.save(); g.translate(p[i].x, p[i].y); g.fillStyle = g.strokeStyle = "#ededf0"; g.lineWidth = 3; ICONS[n[i]](15); g.restore() } } },
+  forms: () => { const all = Object.keys(PAINT).flatMap(a => Object.keys(FORMS).map(b => [a, b])), n = some(all, 10), p = places(10, 60, 60); return { names: n.map(x => `the ${x[0]} ${x[1]}`), p, draw: i => { g.save(); g.translate(p[i].x, p[i].y); g.fillStyle = PAINT[n[i][0]]; FORMS[n[i][1]](30); g.restore() } } },
+  numbers: () => { const n = some([...Array(90).keys()].map(i => i + 10), 20).map(String), p = places(20, 70, 70); return { names: n.map(x => `the circle with ${x} in it`), p, draw: i => { g.fillStyle = "#2a2c34"; g.beginPath(); g.arc(p[i].x, p[i].y, 35, 0, 7); g.fill(); word(n[i], p[i], 24) } } },
+  small: () => { const n = some(EN, 12), p = places(12, 90, 24); return { names: n, p, draw: i => word(n[i], p[i], 14) } },
+}
+const int = (a, b) => a + Math.floor(rnd() * (b - a + 1)), dot = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() }, INK = "#ededf0"
+// n cards of one size, each with something drawn around its middle
+const cards = (names, w, h, paint, card = "#2a2c34") => { const p = places(names.length, w, h); return { names, p, draw: i => { if (card) box(p[i], card); g.save(); g.translate(p[i].x, p[i].y); g.fillStyle = g.strokeStyle = INK; g.lineWidth = 4; g.lineCap = "round"; paint(i); g.restore() } } }
+const PIPS = [[], [0], [-1, 1], [-1, 0, 1], [-1, -2, 2, 1], [-1, -2, 0, 2, 1], [-1, -2, -3, 3, 2, 1]], PIP = { 0: [0, 0], "-1": [-1, -1], 1: [1, 1], "-2": [1, -1], 2: [-1, 1], "-3": [-1, 0], 3: [1, 0] }
+const MOOD = { "the face that smiles": r => { g.beginPath(); g.arc(0, 2, r * .5, .3, Math.PI - .3); g.stroke() }, "the face that is sad": r => { g.beginPath(); g.arc(0, r * .75, r * .5, Math.PI + .3, -.3); g.stroke() }, "the face with a wide open mouth": r => { g.beginPath(); g.ellipse(0, r * .4, r * .22, r * .32, 0, 0, 7); g.fill() }, "the face whose mouth is a straight line": r => { line([-r * .45, r * .4], [r * .45, r * .4]); g.stroke() } }
+const WAYS = ["up", "right", "down", "left"]
+const HARD = {
+  clocks: () => { const h = some([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 6); return cards(h.map(x => `the clock that shows ${x} o'clock`), 120, 120, i => { g.fillStyle = INK; dot(0, 0, 56); g.strokeStyle = "#17181c"; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; g.lineWidth = k % 3 ? 2 : 5; line([Math.sin(a) * 48, -Math.cos(a) * 48], [Math.sin(a) * 54, -Math.cos(a) * 54]); g.stroke() } const a = h[i] * Math.PI / 6; g.lineWidth = 4; line([0, 0], [0, -44]); g.stroke(); g.lineWidth = 7; line([0, 0], [Math.sin(a) * 28, -Math.cos(a) * 28]); g.stroke() }, null) },
+  bars: () => { const n = 6, h = some([90, 140, 190, 240, 290, 340, 390], n), w = 70, gap = 50, x0 = W / 2 - (n * w + (n - 1) * gap) / 2, y = H / 2 + 200, by = [...h].sort((a, b) => b - a), names = h.map(x => ["the tallest bar", "the second tallest bar", "the third tallest bar", "the third shortest bar", "the second shortest bar", "the shortest bar"][by.indexOf(x)]); return { names, p: h.map((x, i) => ({ x: x0 + i * (w + gap) + w / 2, y: y - x / 2, w, h: x })), draw: i => { g.fillStyle = "#3e8bff"; g.fillRect(x0 + i * (w + gap), y - h[i], w, h[i]) } } },
+  dice: () => { const n = some([1, 2, 3, 4, 5, 6], 6); return cards(n.map(x => `the die with ${x} dot${x > 1 ? "s" : ""}`), 90, 90, i => { g.fillStyle = "#17181c"; for (const k of PIPS[n[i]]) dot(PIP[k][0] * 24, PIP[k][1] * 24, 9) }, INK) },
+  faces: () => { const n = some(Object.keys(MOOD), 4); return cards(n, 110, 110, i => { g.fillStyle = "#f5d90a"; dot(0, 0, 50); g.fillStyle = g.strokeStyle = "#17181c"; dot(-17, -14, 6); dot(17, -14, 6); g.lineWidth = 5; MOOD[n[i]](50) }, null) },
+  many: () => { const n = some([2, 3, 4, 5, 6, 7], 6); return cards(n.map(x => `the box with exactly ${x} stars in it`), 190, 130, i => { g.fillStyle = "#f5d90a"; for (const k of some([0, 1, 2, 3, 4, 5, 6, 7], n[i])) { g.save(); g.translate(-66 + k % 4 * 44, k > 3 ? 28 : -28); ICONS["the star"](14); g.restore() } }) },
+  size: () => { const n = 4, f = some(Object.keys(PAINT), 2), z = [f[0], f[1]].flatMap(c => some([16, 26, 38, 52], n).map(r => [c, r])), names = z.map(([c, r]) => `the ${{ 16: "smallest", 26: "second smallest", 38: "second largest", 52: "largest" }[r]} ${c} circle`), o = some([...z.keys()], 8), p = places(8, 104, 104); return { names: o.map(i => names[i]), p, draw: i => { g.fillStyle = PAINT[z[o[i]][0]]; dot(p[i].x, p[i].y, z[o[i]][1]) } } },
+  sums: () => { const n = some([...Array(14).keys()].map(i => i + 6), 6), a = n.map(x => int(1, x - 1)); return cards(n.map(x => `the card whose sum is ${x}`), 150, 60, i => word(`${a[i]} + ${n[i] - a[i]}`, { x: 0, y: 0 }, 26)) },
+  arrows: () => { const n = some(WAYS, 4); return cards(n.map(x => `the arrow that points ${x}`), 90, 90, i => { g.rotate(WAYS.indexOf(n[i]) * Math.PI / 2); g.lineWidth = 7; line([0, 28], [0, -28]); g.stroke(); line([-16, -10], [0, -28], [16, -10]); g.stroke() }) },
+  odd: () => { const k = some(Object.keys(FORMS), 2), c = one(Object.values(PAINT)), n = 8, o = int(0, n - 1), p = places(n, 70, 70); return { names: p.map((_, i) => i == o ? "the one shape that is different from all the others" : ""), only: o, p, draw: i => { g.save(); g.translate(p[i].x, p[i].y); g.fillStyle = c; FORMS[k[i == o ? 1 : 0]](32); g.restore() } } },
+}
+const one = a => a[Math.floor(rnd() * a.length)], DRAWN = new URLSearchParams(location.search).get("level") == 2 ? HARD : KINDS
+function show() {
+  g.fillStyle = "#17181c"; g.fillRect(0, 0, W, H)
+  const r = rounds[at]
+  if (!r) { word("The end", { x: W / 2, y: H / 2 }, 30); return tell({ end: true, done }) }
+  r.p.forEach((_, i) => r.draw(i)); t0 = performance.now()
+}
+function next(hit, said) { const r = rounds[at]; done.push({ kind: r.kind, want: r.names[r.k], hit, said, ms: Math.round(performance.now() - t0) }); tell({ round: at, ...done.at(-1) }); at++; show() }
+c.onclick = e => { if (!rounds[at]) return; const r = rounds[at], i = r.p.findIndex(p => Math.abs(e.offsetX - p.x) <= p.w / 2 + 4 && Math.abs(e.offsetY - p.y) <= p.h / 2 + 4); next(i == r.k, r.names[i] ?? "beside everything") }
+onkeydown = e => { if (e.key == "n" && rounds[at]) next(false, "passed") }
+W = c.width = innerWidth; H = c.height = innerHeight
+for (let k = 0; k < (DRAWN == HARD ? 2 : 4); k++) for (const kind in DRAWN) { const r = DRAWN[kind](); r.kind = kind; r.k = r.only ?? Math.floor(rnd() * r.p.length); rounds.push(r) }
+tell({ wants: rounds.map(r => r.names[r.k]), kinds: rounds.map(r => r.kind), at: rounds.map(r => { const p = r.p[r.k]; return [p.x - p.w / 2, p.y - p.h / 2, p.w, p.h] }) }); show()
+</script>

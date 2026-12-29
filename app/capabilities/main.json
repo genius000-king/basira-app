@@ -1,0 +1,13 @@
+{
+  "identifier": "main",
+  "description": "The windows of the app",
+  "windows": [
+    "main",
+    "ask",
+    "eye",
+    "marks"
+  ],
+  "permissions": [
+    "core:default"
+  ]
+}

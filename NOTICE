@@ -1,0 +1,11 @@
+Basira
+Copyright 2026 Abdullah Aldhubaibi (عبد الله الضبيبي), founder, and the Basira contributors. Apache-2.0.
+
+Typeface: IBM Plex Sans Arabic (SIL Open Font License 1.1).
+Icons: Lucide (ISC).
+Inference: llama.cpp (MIT).
+
+Models are not part of Basira. The app fetches them on request from their publishers:
+decider-4b v3 by Mapika, built on Qwen3.5-4B-Base (Apache-2.0).
+decider-12b-vision by Mapika, built on Gemma 4 12B by Google (Apache-2.0); Basira uses it with its eyes in the same file.
+JEV-35B, AutoTrust-Decider-Pro-35B by AutoTrust (Apache-2.0), in the GGUF form by mradermacher.

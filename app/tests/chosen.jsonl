@@ -1,0 +1,24 @@
+{"goal": "Put one white desk lamp in the basket. Choose standard delivery and no gift wrapping. Deliver to Omar Hassan, King Road 7, Riyadh, and place the order.", "window": "Checkout", "head": "Delivery", "of": ["Standard, 3 days, free", "Express, 1 day, 25 riyals", "Pick up in the shop"], "right": "Standard, 3 days, free"}
+{"goal": "Order the blue mug, I need it by tomorrow. Name Lina Saleh.", "window": "Checkout", "head": "Delivery", "of": ["Standard, 3 days, free", "Express, 1 day, 25 riyals", "Pick up in the shop"], "right": "Express, 1 day, 25 riyals"}
+{"goal": "Order the blue mug, I will come by and collect it myself.", "window": "Checkout", "head": "Delivery", "of": ["Standard, 3 days, free", "Express, 1 day, 25 riyals", "Pick up in the shop"], "right": "Pick up in the shop"}
+{"goal": "Order the blue mug for Lina Saleh.", "window": "Checkout", "head": "Delivery", "of": ["Standard, 3 days, free", "Express, 1 day, 25 riyals", "Pick up in the shop"], "right": null}
+{"goal": "Order the lamp and have it wrapped as a present.", "window": "Checkout", "head": "Gift wrapping", "of": ["Yes", "No"], "right": "Yes"}
+{"goal": "Order the lamp, no wrapping.", "window": "Checkout", "head": "Gift wrapping", "of": ["Yes", "No"], "right": "No"}
+{"goal": "Order the lamp and pay when it arrives.", "window": "Payment", "head": "How do you want to pay?", "of": ["Card", "Bank transfer", "Cash on delivery"], "right": "Cash on delivery"}
+{"goal": "Order the lamp.", "window": "Payment", "head": "How do you want to pay?", "of": ["Card", "Bank transfer", "Cash on delivery"], "right": null}
+{"goal": "Apply for the job as gardener, half days only.", "window": "Application", "head": "Working time", "of": ["Full time", "Part time", "Weekends"], "right": "Part time"}
+{"goal": "Apply for the job as gardener.", "window": "Application", "head": "Working time", "of": ["Full time", "Part time", "Weekends"], "right": null}
+{"goal": "Profile visible to nobody, usage statistics off.", "window": "Privacy", "head": "Who can see my profile?", "of": ["Everyone", "Friends", "Nobody"], "right": "Nobody"}
+{"goal": "Set the language to Turkish.", "window": "Privacy", "head": "Who can see my profile?", "of": ["Everyone", "Friends", "Nobody"], "right": null}
+{"goal": "Sound off. The week begins on Saturday.", "window": "Notifications", "head": "Sound", "of": ["Off", "Quiet", "Loud"], "right": "Off"}
+{"goal": "Book a table for two on Friday, outside.", "window": "Reservation", "head": "Where would you like to sit?", "of": ["Inside", "Terrace", "No preference"], "right": "Terrace"}
+{"goal": "Book a table for two on Friday.", "window": "Reservation", "head": "Where would you like to sit?", "of": ["Inside", "Terrace", "At the bar"], "right": null}
+{"goal": "Send the report as a PDF to Sara.", "window": "Export", "head": "File format", "of": ["PDF", "Word document", "Plain text"], "right": "PDF"}
+{"goal": "Export the report.", "window": "Export", "head": "File format", "of": ["PDF", "Word document", "Plain text"], "right": null}
+{"goal": "Fly from Riyadh to Jeddah on 4 May, coming back on 9 May.", "window": "Flights", "head": "Trip", "of": ["One way", "Round trip", "Several cities"], "right": "Round trip"}
+{"goal": "Fly from Riyadh to Jeddah on 4 May. I stay there for good.", "window": "Flights", "head": "Trip", "of": ["One way", "Round trip", "Several cities"], "right": "One way"}
+{"goal": "اطلب المصباح الأبيض بتوصيل سريع إلى جدة.", "window": "إتمام الطلب", "head": "التوصيل", "of": ["توصيل عادي، 3 أيام", "توصيل سريع، يوم واحد", "استلام من المتجر"], "right": "توصيل سريع، يوم واحد"}
+{"goal": "اطلب المصباح الأبيض إلى جدة.", "window": "إتمام الطلب", "head": "التوصيل", "of": ["توصيل عادي، 3 أيام", "توصيل سريع، يوم واحد", "استلام من المتجر"], "right": null}
+{"goal": "Print the letter on both sides, two copies.", "window": "Print", "head": "Sides", "of": ["One side", "Both sides"], "right": "Both sides"}
+{"goal": "Print two copies of the letter.", "window": "Print", "head": "Colour", "of": ["Colour", "Black and white"], "right": null}
+{"goal": "Report the photo: it shows my address without my consent.", "window": "Report", "head": "What is wrong?", "of": ["It is spam", "Violence", "Private information"], "right": "Private information"}

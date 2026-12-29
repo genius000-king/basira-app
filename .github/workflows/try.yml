@@ -1,0 +1,30 @@
+name: try
+on:
+  push:
+    branches-ignore: [main]
+    paths: [app/**, .github/workflows/try.yml]
+concurrency: { group: "try-${{ github.ref }}", cancel-in-progress: true }
+
+# The app without its model, on Windows and Linux: an answer in minutes before the installers are built on main.
+jobs:
+  try:
+    strategy: { fail-fast: false, matrix: { os: [windows-latest, ubuntu-22.04] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults: { run: { working-directory: app, shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: app, cache-on-failure: true }
+      - name: What Linux needs
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev xvfb xfwm4 at-spi2-core mousepad dbus-x11 imagemagick >/dev/null
+      - run: cargo build --no-default-features --features tauri/custom-protocol
+      - run: cargo test --no-default-features -p hands -p basira
+      - run: bash try.sh target/debug/basira
+      - name: The hands for macOS, compiled only
+        if: runner.os == 'Linux'
+        run: rustup target add aarch64-apple-darwin && cargo check -p hands --target aarch64-apple-darwin
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "try-${{ runner.os }}", path: app/*.png }

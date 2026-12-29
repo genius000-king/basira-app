@@ -1,0 +1,69 @@
+{"list": "Language", "want": "Arabic", "of": ["English", "العربية", "Français", "Türkçe"], "right": "العربية"}
+{"list": "Language", "want": "French", "of": ["English", "العربية", "Français", "Türkçe"], "right": "Français"}
+{"list": "Language", "want": "Turkish", "of": ["English", "العربية", "Français", "Türkçe"], "right": "Türkçe"}
+{"list": "Language", "want": "German", "of": ["English", "العربية", "Français", "Türkçe"], "right": null}
+{"list": "Language", "want": "Spanish", "of": ["English", "العربية", "Français", "Türkçe"], "right": null}
+{"list": "Language", "want": "الإنجليزية", "of": ["English", "العربية", "Français", "Türkçe"], "right": "English"}
+{"list": "City", "want": "الرياض", "of": ["Dammam", "Jeddah", "Madinah", "Riyadh", "Taif"], "right": "Riyadh"}
+{"list": "City", "want": "Medina", "of": ["Dammam", "Jeddah", "Madinah", "Riyadh", "Taif"], "right": "Madinah"}
+{"list": "City", "want": "Jiddah", "of": ["Dammam", "Jeddah", "Madinah", "Riyadh", "Taif"], "right": "Jeddah"}
+{"list": "City", "want": "Mecca", "of": ["Dammam", "Jeddah", "Madinah", "Riyadh", "Taif"], "right": null}
+{"list": "City", "want": "Abha", "of": ["Dammam", "Jeddah", "Madinah", "Riyadh", "Taif"], "right": null}
+{"list": "City", "want": "Dubai", "of": ["Dammam", "Jeddah", "Madinah", "Riyadh", "Taif"], "right": null}
+{"list": "Theme", "want": "black", "of": ["Light", "Dark", "As the system"], "right": "Dark"}
+{"list": "Theme", "want": "automatic", "of": ["Light", "Dark", "As the system"], "right": "As the system"}
+{"list": "Theme", "want": "داكن", "of": ["Light", "Dark", "As the system"], "right": "Dark"}
+{"list": "Theme", "want": "blue", "of": ["Light", "Dark", "As the system"], "right": null}
+{"list": "Theme", "want": "follow device", "of": ["Light", "Dark", "As the system"], "right": "As the system"}
+{"list": "Text size", "want": "big", "of": ["Small", "Medium", "Large", "Very large"], "right": "Large"}
+{"list": "Text size", "want": "huge", "of": ["Small", "Medium", "Large", "Very large"], "right": "Very large"}
+{"list": "Text size", "want": "normal", "of": ["Small", "Medium", "Large", "Very large"], "right": "Medium"}
+{"list": "Text size", "want": "14 pt", "of": ["Small", "Medium", "Large", "Very large"], "right": null}
+{"list": "The week begins on", "want": "الأحد", "of": ["Monday", "Saturday", "Sunday"], "right": "Sunday"}
+{"list": "The week begins on", "want": "Friday", "of": ["Monday", "Saturday", "Sunday"], "right": null}
+{"list": "The week begins on", "want": "Sun", "of": ["Monday", "Saturday", "Sunday"], "right": "Sunday"}
+{"list": "The week begins on", "want": "Wednesday", "of": ["Monday", "Saturday", "Sunday"], "right": null}
+{"list": "Payment", "want": "pay when it arrives", "of": ["Credit card", "Bank transfer", "Cash on delivery"], "right": "Cash on delivery"}
+{"list": "Payment", "want": "PayPal", "of": ["Credit card", "Bank transfer", "Cash on delivery"], "right": null}
+{"list": "Payment", "want": "Visa", "of": ["Credit card", "Bank transfer", "Cash on delivery"], "right": "Credit card"}
+{"list": "Payment", "want": "Apple Pay", "of": ["Credit card", "Bank transfer", "Cash on delivery"], "right": null}
+{"list": "Country", "want": "KSA", "of": ["Egypt", "Jordan", "Kingdom of Saudi Arabia", "United Arab Emirates", "United Kingdom", "United States of America"], "right": "Kingdom of Saudi Arabia"}
+{"list": "Country", "want": "UAE", "of": ["Egypt", "Jordan", "Kingdom of Saudi Arabia", "United Arab Emirates", "United Kingdom", "United States of America"], "right": "United Arab Emirates"}
+{"list": "Country", "want": "England", "of": ["Egypt", "Jordan", "Kingdom of Saudi Arabia", "United Arab Emirates", "United Kingdom", "United States of America"], "right": "United Kingdom"}
+{"list": "Country", "want": "USA", "of": ["Egypt", "Jordan", "Kingdom of Saudi Arabia", "United Arab Emirates", "United Kingdom", "United States of America"], "right": "United States of America"}
+{"list": "Country", "want": "Kuwait", "of": ["Egypt", "Jordan", "Kingdom of Saudi Arabia", "United Arab Emirates", "United Kingdom", "United States of America"], "right": null}
+{"list": "Country", "want": "الأردن", "of": ["Egypt", "Jordan", "Kingdom of Saudi Arabia", "United Arab Emirates", "United Kingdom", "United States of America"], "right": "Jordan"}
+{"list": "Month", "want": "9", "of": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], "right": "September"}
+{"list": "Month", "want": "Dec", "of": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], "right": "December"}
+{"list": "Month", "want": "رمضان", "of": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], "right": null}
+{"list": "Month", "want": "03", "of": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], "right": "March"}
+{"list": "Priority", "want": "urgent", "of": ["Low", "Normal", "High"], "right": "High"}
+{"list": "Priority", "want": "not important", "of": ["Low", "Normal", "High"], "right": "Low"}
+{"list": "Priority", "want": "5", "of": ["Low", "Normal", "High"], "right": null}
+{"window": "Dinner on Thursday? - Mail", "want": "answer", "of": ["[Reply]", "[Forward]", "[Archive]", "[Star]", "[Report spam]", "[Back to inbox]"], "right": "[Reply]"}
+{"window": "Dinner - Mail", "want": "mark as junk", "of": ["[Reply]", "[Forward]", "[Archive]", "[Star]", "[Report spam]", "[Back to inbox]"], "right": "[Report spam]"}
+{"window": "Dinner - Mail", "want": "Print", "of": ["[Reply]", "[Forward]", "[Archive]", "[Star]", "[Report spam]", "[Back to inbox]"], "right": null}
+{"window": "Dinner - Mail", "want": "Favourite", "of": ["[Reply]", "[Forward]", "[Archive]", "[Star]", "[Report spam]", "[Back to inbox]"], "right": "[Star]"}
+{"window": "Dinner - Mail", "want": "Mark as read", "of": ["[Reply]", "[Forward]", "[Archive]", "[Star]", "[Report spam]", "[Back to inbox]"], "right": null}
+{"window": "Dinner - Mail", "want": "رد", "of": ["[Reply]", "[Forward]", "[Archive]", "[Star]", "[Report spam]", "[Back to inbox]"], "right": "[Reply]"}
+{"window": "Dinner - Mail", "want": "Snooze", "of": ["[Reply]", "[Forward]", "[Archive]", "[Star]", "[Report spam]", "[Back to inbox]"], "right": null}
+{"window": "Untitled - Text Editor", "want": "the save icon in the toolbar", "of": ["≡ File", "≡ Edit", "≡ View", "≡ Help", "[New]", "[Open]", "[Save]", "[Undo]", "[Redo]", "[Cut]", "[Copy]", "[Paste]"], "right": "[Save]"}
+{"window": "Untitled - Text Editor", "want": "step back", "of": ["≡ File", "≡ Edit", "≡ View", "≡ Help", "[New]", "[Open]", "[Save]", "[Undo]", "[Redo]", "[Cut]", "[Copy]", "[Paste]"], "right": "[Undo]"}
+{"window": "Untitled - Text Editor", "want": "Print", "of": ["≡ File", "≡ Edit", "≡ View", "≡ Help", "[New]", "[Open]", "[Save]", "[Undo]", "[Redo]", "[Cut]", "[Copy]", "[Paste]"], "right": null}
+{"window": "Untitled - Text Editor", "want": "حفظ", "of": ["≡ File", "≡ Edit", "≡ View", "≡ Help", "[New]", "[Open]", "[Save]", "[Undo]", "[Redo]", "[Cut]", "[Copy]", "[Paste]"], "right": "[Save]"}
+{"window": "Untitled - Text Editor", "want": "Find and replace", "of": ["≡ File", "≡ Edit", "≡ View", "≡ Help", "[New]", "[Open]", "[Save]", "[Undo]", "[Redo]", "[Cut]", "[Copy]", "[Paste]"], "right": null}
+{"window": "Untitled - Text Editor", "want": "Bold", "of": ["≡ File", "≡ Edit", "≡ View", "≡ Help", "[New]", "[Open]", "[Save]", "[Undo]", "[Redo]", "[Cut]", "[Copy]", "[Paste]"], "right": null}
+{"window": "Untitled - Text Editor", "want": "Settings", "of": ["≡ File", "≡ Edit", "≡ View", "≡ Help", "[New]", "[Open]", "[Save]", "[Undo]", "[Redo]", "[Cut]", "[Copy]", "[Paste]"], "right": null}
+{"window": "Apply: Green Garden", "want": "Next", "of": ["Full name=\"\"", "E-mail=\"\"", "Phone=\"\"", "City (list: Choose…)", "[Continue]", "[Cancel]"], "right": "[Continue]"}
+{"window": "Apply: Green Garden", "want": "Mobile number", "of": ["Full name=\"\"", "E-mail=\"\"", "Phone=\"\"", "City (list: Choose…)", "[Continue]", "[Cancel]"], "right": "Phone=\"\""}
+{"window": "Apply: Green Garden", "want": "Address", "of": ["Full name=\"\"", "E-mail=\"\"", "Phone=\"\"", "City (list: Choose…)", "[Continue]", "[Cancel]"], "right": null}
+{"window": "Apply: Green Garden", "want": "البريد الإلكتروني", "of": ["Full name=\"\"", "E-mail=\"\"", "Phone=\"\"", "City (list: Choose…)", "[Continue]", "[Cancel]"], "right": "E-mail=\"\""}
+{"window": "Apply: Green Garden", "want": "Date of birth", "of": ["Full name=\"\"", "E-mail=\"\"", "Phone=\"\"", "City (list: Choose…)", "[Continue]", "[Cancel]"], "right": null}
+{"window": "Apply: Green Garden", "want": "Save as draft", "of": ["Full name=\"\"", "E-mail=\"\"", "Phone=\"\"", "City (list: Choose…)", "[Continue]", "[Cancel]"], "right": null}
+{"window": "Apply: Green Garden", "want": "Family name", "of": ["Full name=\"\"", "E-mail=\"\"", "Phone=\"\"", "City (list: Choose…)", "[Continue]", "[Cancel]"], "right": null}
+{"window": "galculator", "want": "the multiply button", "of": ["[7]", "[8]", "[9]", "[/]", "[*]", "[-]", "[+]", "[C]", "[AC]", "[=]"], "right": "[*]"}
+{"window": "galculator", "want": "equals", "of": ["[7]", "[8]", "[9]", "[/]", "[*]", "[-]", "[+]", "[C]", "[AC]", "[=]"], "right": "[=]"}
+{"window": "galculator", "want": "square root", "of": ["[7]", "[8]", "[9]", "[/]", "[*]", "[-]", "[+]", "[C]", "[AC]", "[=]"], "right": null}
+{"window": "galculator", "want": "clear everything", "of": ["[7]", "[8]", "[9]", "[/]", "[*]", "[-]", "[+]", "[C]", "[AC]", "[=]"], "right": "[AC]"}
+{"window": "galculator", "want": "divided by", "of": ["[7]", "[8]", "[9]", "[/]", "[*]", "[-]", "[+]", "[C]", "[AC]", "[=]"], "right": "[/]"}
+{"window": "galculator", "want": "percent", "of": ["[7]", "[8]", "[9]", "[/]", "[*]", "[-]", "[+]", "[C]", "[AC]", "[=]"], "right": null}
