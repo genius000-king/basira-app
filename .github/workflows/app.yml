@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, features: vulkan, args: "--bundles nsis" }
+          - { os: windows-latest, features: vulkan, args: "--bundles nsis --config dll.json" }
           - { os: macos-latest, features: metal, args: "--bundles dmg" }
           - { os: ubuntu-22.04, features: vulkan, args: "--bundles deb,appimage" }
     runs-on: ${{ matrix.os }}
@@ -52,10 +52,24 @@ jobs:
           cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | Where-Object { $_ -match '^(INCLUDE|LIB|LIBPATH|PATH)=' } | Add-Content $env:GITHUB_ENV
           'CMAKE_GENERATOR=Ninja', 'CC=cl', 'CXX=cl', 'CARGO_TARGET_DIR=D:/t' | Add-Content $env:GITHUB_ENV
           ninja --version
+          # Not every Windows has these four, and without them the app does not even open: they are laid beside it
+          mkdir dll | Out-Null
+          $use = [ordered]@{}
+          foreach ($f in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'vcomp140.dll') {
+            Copy-Item (Get-Item "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.*\$f" | Sort-Object FullName | Select-Object -Last 1) dll/
+            $use["dll/$f"] = $f
+          }
+          @{ bundle = @{ resources = $use } } | ConvertTo-Json -Depth 5 | Set-Content dll.json
       - run: cargo test --release --features ${{ matrix.features }}
       - run: npx --yes @tauri-apps/cli@2 build --features ${{ matrix.features }} ${{ matrix.args }}
       - if: runner.os == 'Windows'
-        run: mkdir -p target/release && cp -r D:/t/release/bundle D:/t/release/basira.exe target/release/
+        shell: pwsh
+        run: |
+          mkdir target/release -Force | Out-Null
+          Copy-Item -Recurse D:/t/release/bundle, D:/t/release/basira.exe target/release/
+          Start-Process -Wait (Get-Item target/release/bundle/nsis/*.exe) -ArgumentList '/S', '/D=C:\installed'
+          Get-ChildItem C:/installed
+          foreach ($f in 'basira.exe', 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'vcomp140.dll') { if (-not (Test-Path "C:/installed/$f")) { throw "$f is not installed" } }
       - name: Try it
         run: bash try.sh target/release/basira
       - uses: actions/upload-artifact@v4

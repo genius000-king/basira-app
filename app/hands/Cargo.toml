@@ -1,6 +1,6 @@
 [package]
 name = "hands"
-version = "1.2.0"
+version = "1.2.1"
 authors = ["Abdullah Aldhubaibi"]
 edition = "2024"
 license = "Apache-2.0"

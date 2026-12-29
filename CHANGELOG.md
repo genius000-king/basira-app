@@ -1,5 +1,10 @@
 # Changes
 
+## 1.2.1
+
+- Windows: the app brings the Microsoft libraries it needs. On a computer without them, no earlier version opened.
+- What is new in Basira itself stands under [1.2.0](https://github.com/genius000-king/basira-app/releases/tag/v1.2.0).
+
 ## 1.2.0
 
 **Draws, plays, fills in whole forms in one look, and works while your AI is still thinking.** The Decider 12B model with eyes, which some entries below speak of, has no public download yet; Decider 4B has.
