@@ -43,9 +43,15 @@ jobs:
             echo "CMAKE_PREFIX_PATH=$RUNNER_TEMP/$VULKAN/x86_64" >> "$GITHUB_ENV"
             echo "$RUNNER_TEMP/$VULKAN/x86_64/bin" >> "$GITHUB_PATH"
           fi
-      - name: A short place to build in, for Windows allows only 260 letters in a path
+      # MSBuild installs the shader tool of llama.cpp before it has made it; Ninja keeps the order. The short folder keeps paths under 260 letters.
+      - name: What Windows needs
         if: runner.os == 'Windows'
-        run: echo "CARGO_TARGET_DIR=D:/t" >> "$GITHUB_ENV"
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | Where-Object { $_ -match '^(INCLUDE|LIB|LIBPATH|PATH)=' } | Add-Content $env:GITHUB_ENV
+          'CMAKE_GENERATOR=Ninja', 'CC=cl', 'CXX=cl', 'CARGO_TARGET_DIR=D:/t' | Add-Content $env:GITHUB_ENV
+          ninja --version
       - run: cargo test --release --features ${{ matrix.features }}
       - run: npx --yes @tauri-apps/cli@2 build --features ${{ matrix.features }} ${{ matrix.args }}
       - if: runner.os == 'Windows'
