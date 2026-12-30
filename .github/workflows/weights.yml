@@ -1,0 +1,56 @@
+name: weights
+on:
+  workflow_dispatch:
+
+# Makes the Decider 12B with eyes that the app fetches, out of what its makers have published, and puts it on the page "model-12b".
+# Everything is pinned, and nothing goes out unless the file is, to the last bit, the one that was tried.
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions: { contents: write }
+    env:
+      SOURCE: f695b8d92e7bacc1998397d433adf8f57ed8c4cc
+      LLAMA: e7af607ebd5ec2932709ef918c17cca2f9b0fce4
+      BRAIN: 80e86312335a1cd0cedc6f078280240c4e78e503ee980a9affc60f589c60f931
+      WHOLE: 3b8f903b4c11fe1fa6c119ac83452f5f8daea203603143dd966d165c41be5125
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Room for 50 GB
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo docker image prune -af >/dev/null || true
+          sudo mkdir -p /mnt/h /tmp/h && sudo chown "$USER" /mnt/h /tmp/h && sudo mount --bind /mnt/h /tmp/h
+          df -h / /mnt
+      - name: Tools
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q 'transformers==5.27.1' huggingface_hub safetensors sentencepiece protobuf gguf
+          git clone -q --filter=blob:none https://github.com/utilityai/llama-cpp-rs /tmp/rs
+          cd /tmp/rs && git checkout -q "$LLAMA" && git submodule update -q --init --depth 1 llama-cpp-sys-2/llama.cpp
+          cmake -S llama-cpp-sys-2/llama.cpp -B /tmp/lb -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF >/dev/null
+          cmake --build /tmp/lb -j4 --target llama-quantize >/dev/null
+      - name: What Mapika published
+        run: python -c "from huggingface_hub import snapshot_download as d; d('Mapika/decider-12b-vision', revision='$SOURCE', local_dir='/tmp/h')" && rm -rf /tmp/h/.cache && ls -la /tmp/h
+      - name: Eyes and brain
+        run: |
+          cd /tmp/rs/llama-cpp-sys-2/llama.cpp; export PYTHONPATH=gguf-py
+          python convert_hf_to_gguf.py /tmp/h --mmproj --outtype f16 --outfile /tmp/eyes.gguf 2>&1 | tail -2
+          python convert_hf_to_gguf.py /tmp/h --outtype bf16 --outfile /tmp/f.gguf --model-name decider-12b-vision 2>&1 | tail -2
+          rm -rf /tmp/h/*
+          /tmp/lb/bin/llama-quantize /tmp/f.gguf /tmp/brain.gguf Q4_K_M 4 2>&1 | tail -3
+          rm /tmp/f.gguf; sha256sum /tmp/eyes.gguf /tmp/brain.gguf
+          echo "$BRAIN  /tmp/brain.gguf" | sha256sum -c
+      - name: One file
+        run: |
+          python model/join.py /tmp/brain.gguf /tmp/eyes.gguf /tmp/basira-12b.gguf
+          rm /tmp/brain.gguf; ls -l /tmp/basira-12b.gguf
+          echo "$WHOLE  /tmp/basira-12b.gguf" | sha256sum -c
+      - name: In pieces, for a file here ends at 2 GB
+        run: |
+          mkdir /tmp/out && split -b 1000000000 -d -a 1 /tmp/basira-12b.gguf /tmp/out/basira-12b.gguf. && ls -l /tmp/out
+          gh release create model-12b /tmp/out/* --prerelease --latest=false --target "$GITHUB_SHA" --title "Model: Decider 12B with eyes" --notes-file model/decider-12b.md
