@@ -32,6 +32,8 @@ jobs:
           pip install -q 'transformers==5.27.1' huggingface_hub safetensors sentencepiece protobuf gguf
           git clone -q --filter=blob:none https://github.com/utilityai/llama-cpp-rs /tmp/rs
           cd /tmp/rs && git checkout -q "$LLAMA" && git submodule update -q --init --depth 1 llama-cpp-sys-2/llama.cpp
+          # Newer compilers multiply and add in one go, which rounds a few of the numbers differently: then the file is not the one that was tried
+          export CFLAGS="-march=x86-64 -ffp-contract=off" CXXFLAGS="-march=x86-64 -ffp-contract=off"
           cmake -S llama-cpp-sys-2/llama.cpp -B /tmp/lb -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF >/dev/null
           cmake --build /tmp/lb -j4 --target llama-quantize >/dev/null
       - name: What Mapika published
@@ -44,6 +46,7 @@ jobs:
           rm -rf /tmp/h/*
           /tmp/lb/bin/llama-quantize /tmp/f.gguf /tmp/brain.gguf Q4_K_M 4 2>&1 | tail -3
           rm /tmp/f.gguf; sha256sum /tmp/eyes.gguf /tmp/brain.gguf
+          head -c 15823584 /tmp/brain.gguf | sha256sum   # its table of contents: 7ab6b2c0e352f373d22bf49a107aec40b6d29862050c48a683a2fc5eb6cb7dcd
           echo "$BRAIN  /tmp/brain.gguf" | sha256sum -c
       - name: One file
         run: |
