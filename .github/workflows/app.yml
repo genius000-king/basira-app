@@ -84,9 +84,20 @@ jobs:
             app/target/release/bundle/appimage/*.AppImage
             app/*.png
 
+  # The app fetches its largest model from the public address and puts it together
+  arrives:
+    if: inputs.release
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev >/dev/null
+      - run: cargo test --release --no-default-features -p basira -- --ignored --exact models::tests::the_12b_arrives
+        working-directory: app
+
   release:
     if: inputs.release
-    needs: build
+    needs: [build, arrives]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }

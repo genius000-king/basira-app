@@ -1,5 +1,9 @@
 # Changes
 
+## 1.3.0
+
+- **Decider 12B with eyes can be fetched in the app** (7.6 GB, about 12 GB of memory). It is the only one that finds things on a screen that names nothing, as in games and drawings. Decider 4B stays for smaller computers.
+
 ## 1.2.1
 
 - Windows: the app brings the Microsoft libraries it needs. On a computer without them, no earlier version opened.
@@ -7,7 +11,7 @@
 
 ## 1.2.0
 
-**Draws, plays, fills in whole forms in one look, and works while your AI is still thinking.** The Decider 12B model with eyes, which some entries below speak of, has no public download yet; Decider 4B has.
+**Draws, plays, fills in whole forms in one look, and works while your AI is still thinking.** The Decider 12B model with eyes, which some entries below speak of, can be fetched since 1.3.0.
 
 - `draw`: draws in any paint program, with paths as SVG writes them. It finds the paper by itself. The colours of a palette are clicked by name ("orange", "#ff8000"), measured in the picture and without a model.
 - `fill`: pours colours into the areas of a drawing and looks first whether each is shut: no colour runs over the whole sheet, and one area takes only one colour.

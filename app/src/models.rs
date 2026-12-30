@@ -23,9 +23,9 @@ pub struct Model {
 
 /// Only open decision models, each fixed by its fingerprint: what arrives is what was tried.
 pub const ALL: &[Model] = &[
+    // brain and eyes in one file, made by .github/workflows/weights.yml
+    Model { id: "decider-12b", name: "Decider 12B", file: "basira-12b.gguf", url: "https://github.com/genius000-king/basira-app/releases/download/model-12b/basira-12b.gguf", piece: 1_000_000_000, size: 7556499120, sha: "3b8f903b4c11fe1fa6c119ac83452f5f8daea203603143dd966d165c41be5125", ram: 12 },
     Model { id: "decider-4b", name: "Decider 4B", file: "decider-4b-v3-Q4_K_M.gguf", url: "https://huggingface.co/Mapika/decider-4b-GGUF/resolve/main/decider-4b-v3-Q4_K_M.gguf", piece: 0, size: 2708804000, sha: "fc6e32a39ca74a4201f7a7b2393bde16b83b7c26957465f257ca75c5c3fc3b3a", ram: 6 },
-    // brain and eyes in one file. It is offered as soon as it has a public address; until then only where the file lies here already
-    Model { id: "decider-12b", name: "Decider 12B", file: "basira-12b.gguf", url: "", piece: 0, size: 7556499120, sha: "3b8f903b4c11fe1fa6c119ac83452f5f8daea203603143dd966d165c41be5125", ram: 12 },
     Model { id: "jev-35b", name: "JEV 35B", file: "JEV-35B.Q4_K_M.gguf", url: "https://huggingface.co/mradermacher/JEV-35B-GGUF/resolve/main/JEV-35B.Q4_K_M.gguf", piece: 0, size: 21713463520, sha: "656c2286164b4eda64a815e7e576575a8e28f3cf3cc1854d52e9f0818f8c0f58", ram: 24 },
 ];
 
@@ -129,6 +129,17 @@ mod tests {
     use super::*;
     use std::io::{BufRead, BufReader};
     use std::net::TcpListener;
+
+    /// The real thing, as a person gets it who presses Download: 7.6 GB, so only before a release.
+    #[test]
+    #[ignore]
+    fn the_12b_arrives() {
+        let d = std::env::temp_dir().join("basira-12b");
+        fs::create_dir_all(&d).unwrap();
+        let m = ALL.iter().find(|m| m.id == "decider-12b").unwrap();
+        get(m, &d, &AtomicBool::new(false), |_| ()).unwrap();
+        assert_eq!(fs::metadata(d.join(m.file)).unwrap().len(), m.size);
+    }
 
     /// A server that has `all` in pieces of ten bytes.
     fn serve(all: &'static [u8]) -> String {

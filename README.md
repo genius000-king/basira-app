@@ -54,7 +54,14 @@ Each part does what it is good at:
 - **`look`** gives the screen as text, with a picture if asked for.
 - **`goal`** hands a whole routine piece to the model in Basira, for example a long form. As soon as it is not sure it hands back. It is made for computers with a graphics card; without one, `do` is faster.
 
-The model is optional and is fetched in the app. It is not a language model: it picks between what is on the screen and cannot write.
+The model is optional and is fetched in the app. It does not write: it picks between what is on the screen and says how sure it is.
+
+| Model | File | Memory | Eyes |
+|---|---|---|---|
+| **Decider 12B** | 7.6 GB | about 12 GB | yes, in the same file: finds things that have no name in the system |
+| Decider 4B | 2.7 GB | about 6 GB | no, reads names only |
+
+Both come from [Mapika](https://huggingface.co/Mapika); Basira joined brain and eyes of the 12B into one file.
 
 <p align="center"><img src="docs/img/model-en.png" width="860" alt="Model: choose one, fetch it, delete it, or take your own file"></p>
 
@@ -85,7 +92,7 @@ One run each, and the time varies from run to run. The tasks were also used to i
 
 ## What it cannot do yet
 
-- See programs that do not name their parts, such as games and some drawing programs. The AI can ask for a picture there and click by place.
+- See programs that do not name their parts, such as games and some drawing programs, without the Decider 12B. The AI can ask for a picture there and click by place.
 - Work under Wayland.
 - `goal` without a graphics card is slow: 1 to 4 minutes for a task that `do` finishes in 5 to 40 seconds. It cannot calculate either.
 
